@@ -17,9 +17,9 @@ import { api } from "@/lib/api";
 import { applyFieldErrors, errorMessage } from "@/lib/errors";
 import { useI18n } from "@/lib/i18n";
 import { useCompanyKey, useSession } from "@/providers/session-provider";
-import type { Branch, Department, Member, Page, Project, Role } from "@/types/api";
+import type { Branch, Department, Member, Page, Project, Role, Store } from "@/types/api";
 
-export type DraftScope = "COMPANY" | "BRANCH" | "DEPARTMENT" | "PROJECT";
+export type DraftScope = "COMPANY" | "BRANCH" | "DEPARTMENT" | "PROJECT" | "STORE";
 export type AssignmentDraft = { roleId: string; scopeType: DraftScope; scopeId: string | null };
 
 type ScopeOption = { id: string; label: string };
@@ -41,10 +41,16 @@ function useScopeOptions(): Record<Exclude<DraftScope, "COMPANY">, ScopeOption[]
     queryKey: key("projects", "options"),
     queryFn: () => api.get<Page<Project>>("/api/v1/projects", { query: { size: 100 } }),
   });
+  const storeList = useQuery({
+    queryKey: key("stores"),
+    queryFn: () => api.get<Store[]>("/api/v1/stores"),
+    enabled: canAnyScope("store:read"),
+  });
   return {
     BRANCH: (branches.data?.items ?? []).map((b) => ({ id: b.id, label: `${b.code} · ${b.name}` })),
     DEPARTMENT: (departments.data ?? []).map((d) => ({ id: d.id, label: `${d.code} · ${d.name}` })),
     PROJECT: (projects.data?.items ?? []).map((p) => ({ id: p.id, label: `${p.code} · ${p.name}` })),
+    STORE: (storeList.data ?? []).map((s) => ({ id: s.id, label: `${s.code} · ${s.name}` })),
   };
 }
 
@@ -58,6 +64,7 @@ const SCOPE_LABEL = {
   BRANCH: "members.scopeBranch",
   DEPARTMENT: "members.scopeDepartment",
   PROJECT: "members.scopeProject",
+  STORE: "members.scopeStore",
 } as const;
 
 /** Editable list of role assignments (role + company-wide, branch, department or project scope). */
@@ -174,7 +181,7 @@ export function EditRolesDialog({ member, onClose }: { member: Member | null; on
   const [loadedFor, setLoadedFor] = useState<string | null>(null);
   if (member && loadedFor !== member.id) {
     setLoadedFor(member.id);
-    setAssignments(member.roles.map((r) => ({ roleId: r.roleId, scopeType: (["BRANCH", "DEPARTMENT", "PROJECT"].includes(r.scopeType) ? r.scopeType : "COMPANY") as DraftScope, scopeId: r.scopeId })));
+    setAssignments(member.roles.map((r) => ({ roleId: r.roleId, scopeType: (["BRANCH", "DEPARTMENT", "PROJECT", "STORE"].includes(r.scopeType) ? r.scopeType : "COMPANY") as DraftScope, scopeId: r.scopeId })));
   }
   const save = useMutation({
     mutationFn: () => api.put<Member>(`/api/v1/members/${member!.id}/roles`, { roles: cleanAssignments(assignments), version: member!.version }),

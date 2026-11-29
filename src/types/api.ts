@@ -153,6 +153,7 @@ export type DashboardSummary = {
   } | null;
   work: { myOpenTasks: number; myOverdueTasks: number; activeProjects: number };
   payrollAwaitingApproval: number | null;
+  sales30d: import("./commerce").StoreSales[] | null;
   recentActivity: AuditEntry[];
   generatedAt: string;
 };
@@ -170,3 +171,4 @@ export type AdminUser = {
 };
 
 export * from "./hr";
+export * from "./commerce";

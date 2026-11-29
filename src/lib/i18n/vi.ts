@@ -1,7 +1,9 @@
+import { viCommerce, viCommerceErrors, viCommerceNav } from "./vi-commerce";
 import { viHr, viHrErrors, viHrNav } from "./vi-hr";
 
 export const vi = {
   ...viHr,
+  ...viCommerce,
   app: { name: "Company ERP Pro", tagline: "Nền tảng quản trị doanh nghiệp" },
   common: {
     save: "Lưu", cancel: "Hủy", create: "Tạo mới", edit: "Sửa", delete: "Xóa", close: "Đóng", confirm: "Xác nhận",
@@ -24,6 +26,7 @@ export const vi = {
     platformCompanies: "Quản lý công ty", platformUsers: "Tài khoản hệ thống",
     notYet: "Chưa triển khai — dự kiến {phase}",
     ...viHrNav,
+    ...viCommerceNav,
   },
   topbar: {
     searchHint: "Tìm kiếm (Ctrl+K)", theme: "Giao diện", light: "Sáng", dark: "Tối", system: "Theo hệ thống",
@@ -75,7 +78,7 @@ export const vi = {
     jobTitle: "Chức danh", roles: "Vai trò", mfa: "2FA", joinedAt: "Ngày tham gia", lastLogin: "Đăng nhập gần nhất",
     addTitle: "Thêm thành viên", addHint: "Nếu email chưa có tài khoản, hệ thống tạo tài khoản mới với mật khẩu khởi tạo (người dùng phải đổi khi đăng nhập lần đầu).",
     fullName: "Họ và tên", initialPassword: "Mật khẩu khởi tạo", newUserOnly: "Bắt buộc nếu email chưa có tài khoản", assignRoles: "Gán vai trò", scope: "Phạm vi",
-    scopeCompany: "Toàn công ty", scopeBranch: "Chi nhánh", scopeDepartment: "Phòng ban", scopeProject: "Dự án", addRole: "Thêm vai trò", editRoles: "Phân quyền",
+    scopeCompany: "Toàn công ty", scopeBranch: "Chi nhánh", scopeDepartment: "Phòng ban", scopeProject: "Dự án", scopeStore: "Cửa hàng", addRole: "Thêm vai trò", editRoles: "Phân quyền",
     suspend: "Tạm khóa", activate: "Kích hoạt", remove: "Xóa khỏi công ty",
     removeConfirm: "Xóa {name} khỏi công ty? Người dùng sẽ mất quyền truy cập ngay lập tức.",
     suspendConfirm: "Tạm khóa {name}? Người dùng sẽ mất quyền truy cập công ty ngay lập tức.",
@@ -91,6 +94,7 @@ export const vi = {
       company: "Công ty", branch: "Chi nhánh", member: "Thành viên", role: "Vai trò", audit: "Nhật ký", dashboard: "Dashboard",
       department: "Phòng ban", position: "Chức danh", employee: "Nhân viên", employee_private: "Thông tin cá nhân NV",
       attendance: "Chấm công", leave: "Nghỉ phép", payroll: "Lương", kpi: "KPI", project: "Dự án",
+      store: "Cửa hàng", product: "Sản phẩm", customer: "Khách hàng", order: "Đơn hàng",
     },
   },
   audit: {
@@ -102,7 +106,7 @@ export const vi = {
     title: "Tổng quan", subtitle: "Số liệu thực từ các phân hệ đã triển khai", activeMembers: "Thành viên hoạt động",
     branches: "Chi nhánh", roles: "Vai trò", mfaRate: "Tỷ lệ bật 2FA", membersByStatus: "Thành viên theo trạng thái",
     security: "Bảo mật tài khoản", mfaOn: "Đã bật 2FA", mfaOffLabel: "Chưa bật 2FA", recent: "Hoạt động gần đây",
-    upcoming: "Chỉ số của các phân hệ khác", upcomingText: "Doanh thu, chi phí, lợi nhuận, tồn kho và phê duyệt tập trung sẽ xuất hiện khi các phân hệ tương ứng được triển khai (Phase 3–6). Hệ thống không hiển thị số liệu giả.",
+    upcoming: "Chỉ số của các phân hệ khác", upcomingText: "Chi phí, lợi nhuận, tồn kho và phê duyệt tập trung sẽ xuất hiện khi các phân hệ tương ứng được triển khai (Phase 4–6). Hệ thống không hiển thị số liệu giả.",
     of: "trên {total}", noActivity: "Bạn không có quyền xem nhật ký hoặc chưa có hoạt động",
   },
   admin: {
@@ -156,6 +160,7 @@ export const vi = {
     INTERNAL_ERROR: "Lỗi hệ thống, vui lòng thử lại",
     DATA_CONFLICT: "Dữ liệu bị trùng hoặc xung đột",
     ...viHrErrors,
+    ...viCommerceErrors,
   },
   validation: {
     required: "Không được để trống", email: "Email không hợp lệ", code: "Chỉ gồm chữ, số, - và _", maxLength: "Tối đa {n} ký tự",

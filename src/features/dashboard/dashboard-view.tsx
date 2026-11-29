@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { AlarmClock, Building, CalendarDays, Clock, FolderKanban, KeyRound, ListTodo, ShieldCheck, Users, Wallet } from "lucide-react";
+import { AlarmClock, Building, CalendarDays, Clock, FolderKanban, KeyRound, ListTodo, Receipt, ShieldCheck, ShoppingCart, TrendingUp, Undo2, Users, Wallet } from "lucide-react";
 
 import { PageHeader } from "@/components/common/page-header";
 import { ErrorState } from "@/components/common/states";
@@ -75,6 +75,26 @@ export function DashboardView() {
           {d.hr?.pendingLeaveRequests != null && <Stat icon={CalendarDays} label={t("dashboardHr.pendingLeave")} value={formatNumber(d.hr.pendingLeaveRequests, locale)} />}
           {d.hr?.checkedInToday != null && <Stat icon={Clock} label={t("dashboardHr.checkedIn")} value={formatNumber(d.hr.checkedInToday, locale)} />}
           {d.payrollAwaitingApproval != null && <Stat icon={Wallet} label={t("dashboardHr.payrollPending")} value={formatNumber(d.payrollAwaitingApproval, locale)} />}
+        </div>
+      )}
+
+      {d?.sales30d && d.sales30d.length > 0 && (
+        <div className="mt-4" data-testid="dashboard-sales">
+          <h2 className="mb-2 text-sm font-medium text-muted-foreground">{t("dashboardCommerce.title")}</h2>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {Object.values(d.sales30d.reduce<Record<string, { currency: string; orders: number; revenue: number; refundedOrders: number }>>((acc, s) => {
+              const a = (acc[s.currency] ??= { currency: s.currency, orders: 0, revenue: 0, refundedOrders: 0 });
+              a.orders += Number(s.orders); a.revenue += Number(s.revenue); a.refundedOrders += Number(s.refundedOrders);
+              return acc;
+            }, {})).flatMap((a) => [
+              <Stat key={a.currency + "o"} icon={ShoppingCart} label={`${t("dashboardCommerce.orders")} (${a.currency})`} value={formatNumber(a.orders, locale)} />,
+              <Stat key={a.currency + "r"} icon={TrendingUp} label={`${t("dashboardCommerce.revenue")} (${a.currency})`}
+                value={new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", { style: "currency", currency: a.currency, notation: "compact" }).format(a.revenue)} />,
+              <Stat key={a.currency + "a"} icon={Receipt} label={`${t("dashboardCommerce.aov")} (${a.currency})`}
+                value={new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", { style: "currency", currency: a.currency, maximumFractionDigits: 0 }).format(a.orders ? a.revenue / a.orders : 0)} />,
+              <Stat key={a.currency + "f"} icon={Undo2} label={`${t("dashboardCommerce.refundRate")} (${a.currency})`} value={formatPercent(a.orders ? a.refundedOrders / a.orders : 0, locale)} />,
+            ])}
+          </div>
         </div>
       )}
 

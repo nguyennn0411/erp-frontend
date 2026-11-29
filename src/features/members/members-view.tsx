@@ -113,7 +113,7 @@ export function MembersView({ initialQuery = "" }: { initialQuery?: string }) {
       cell: ({ row }) => (
         <div className="flex max-w-64 flex-wrap gap-1">
           {row.original.roles.map((r) => (
-            <Badge key={r.id} variant="secondary">{r.roleName}{r.scopeType === "BRANCH" ? " · " + t("members.scopeBranch") : r.scopeType === "DEPARTMENT" ? " · " + t("members.scopeDepartment") : r.scopeType === "PROJECT" ? " · " + t("members.scopeProject") : ""}</Badge>
+            <Badge key={r.id} variant="secondary">{r.roleName}{r.scopeType === "BRANCH" ? " · " + t("members.scopeBranch") : r.scopeType === "DEPARTMENT" ? " · " + t("members.scopeDepartment") : r.scopeType === "PROJECT" ? " · " + t("members.scopeProject") : r.scopeType === "STORE" ? " · " + t("members.scopeStore") : ""}</Badge>
           ))}
         </div>
       ),
