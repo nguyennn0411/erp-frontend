@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "cmd",
+      "runtimeArgs": ["/c", "set ERP_API_URL=http://localhost:8090&& npm run dev"],
+      "port": 3000
+    }
+  ]
+}

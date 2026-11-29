@@ -1,0 +1,120 @@
+import {
+  Activity,
+  BarChart3,
+  Boxes,
+  Briefcase,
+  Building,
+  Building2,
+  CalendarDays,
+  Clock,
+  FolderKanban,
+  IdCard,
+  ListTodo,
+  Target,
+  Network,
+  CheckSquare,
+  FileText,
+  Handshake,
+  KeyRound,
+  LayoutDashboard,
+  type LucideIcon,
+  ShieldCheck,
+  ShoppingBag,
+  Truck,
+  UserCog,
+  Users,
+  Wallet,
+} from "lucide-react";
+
+import type { TranslationKey } from "@/lib/i18n";
+
+export type NavItem = {
+  href: string;
+  label: TranslationKey;
+  icon: LucideIcon;
+  /** Shown only when the user holds this permission (UI hint; the API enforces it). */
+  permission?: string;
+  anyScope?: boolean;
+  superAdminOnly?: boolean;
+};
+
+export type NavGroup = {
+  id: string;
+  label: TranslationKey;
+  icon: LucideIcon;
+  items: NavItem[];
+  /** Module not implemented yet: rendered disabled with the planned phase, never as a fake page. */
+  plannedPhase?: number;
+};
+
+export const navGroups: NavGroup[] = [
+  {
+    id: "dashboard",
+    label: "nav.groups.dashboard",
+    icon: LayoutDashboard,
+    items: [{ href: "/dashboard", label: "nav.dashboard", icon: LayoutDashboard, permission: "dashboard:read" }],
+  },
+  {
+    id: "company",
+    label: "nav.groups.company",
+    icon: Building2,
+    items: [
+      { href: "/company/profile", label: "nav.companyProfile", icon: Building2, permission: "company:read" },
+      { href: "/company/branches", label: "nav.branches", icon: Building, permission: "branch:read", anyScope: true },
+      { href: "/org/departments", label: "nav.departments", icon: Network, permission: "department:read", anyScope: true },
+      { href: "/org/chart", label: "nav.orgChart", icon: Network, permission: "department:read", anyScope: true },
+      { href: "/org/positions", label: "nav.positions", icon: Briefcase, permission: "position:read", anyScope: true },
+    ],
+  },
+  {
+    id: "hr",
+    label: "nav.groups.hr",
+    icon: Users,
+    items: [
+      { href: "/hr/portal", label: "nav.portal", icon: IdCard },
+      { href: "/hr/employees", label: "nav.employees", icon: Users, permission: "employee:read", anyScope: true },
+      { href: "/hr/attendance", label: "nav.attendance", icon: Clock, permission: "attendance:read", anyScope: true },
+      { href: "/hr/leave", label: "nav.leave", icon: CalendarDays, permission: "leave:read", anyScope: true },
+      { href: "/hr/payroll", label: "nav.payroll", icon: Wallet, permission: "payroll:read" },
+      { href: "/hr/kpi", label: "nav.kpi", icon: Target, permission: "kpi:read", anyScope: true },
+    ],
+  },
+  {
+    id: "work",
+    label: "nav.groups.work",
+    icon: CheckSquare,
+    items: [
+      { href: "/work/my-tasks", label: "nav.myTasks", icon: ListTodo },
+      { href: "/work/projects", label: "nav.projects", icon: FolderKanban },
+    ],
+  },
+  { id: "crm", label: "nav.groups.crm", icon: Handshake, items: [], plannedPhase: 5 },
+  { id: "shopify", label: "nav.groups.shopify", icon: ShoppingBag, items: [], plannedPhase: 3 },
+  { id: "inventory", label: "nav.groups.inventory", icon: Boxes, items: [], plannedPhase: 4 },
+  { id: "procurement", label: "nav.groups.procurement", icon: Truck, items: [], plannedPhase: 4 },
+  { id: "finance", label: "nav.groups.finance", icon: Wallet, items: [], plannedPhase: 5 },
+  { id: "approvals", label: "nav.groups.approvals", icon: Briefcase, items: [], plannedPhase: 5 },
+  { id: "documents", label: "nav.groups.documents", icon: FileText, items: [], plannedPhase: 6 },
+  { id: "reports", label: "nav.groups.reports", icon: BarChart3, items: [], plannedPhase: 6 },
+  {
+    id: "admin",
+    label: "nav.groups.admin",
+    icon: ShieldCheck,
+    items: [
+      { href: "/admin/members", label: "nav.members", icon: Users, permission: "member:read" },
+      { href: "/admin/roles", label: "nav.roles", icon: KeyRound, permission: "role:read" },
+      { href: "/admin/audit-logs", label: "nav.auditLogs", icon: Activity, permission: "audit:read" },
+      { href: "/platform/companies", label: "nav.platformCompanies", icon: Building2, superAdminOnly: true },
+      { href: "/platform/users", label: "nav.platformUsers", icon: UserCog, superAdminOnly: true },
+    ],
+  },
+];
+
+export function findNavItem(pathname: string): { group: NavGroup; item: NavItem } | null {
+  for (const group of navGroups) {
+    for (const item of group.items) {
+      if (pathname === item.href || pathname.startsWith(item.href + "/")) return { group, item };
+    }
+  }
+  return null;
+}
