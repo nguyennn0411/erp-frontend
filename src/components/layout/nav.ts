@@ -1,5 +1,11 @@
 import {
   Activity,
+  ArrowLeftRight,
+  ClipboardList,
+  Factory,
+  History,
+  ShoppingCart,
+  Warehouse,
   BarChart3,
   Boxes,
   Briefcase,
@@ -39,6 +45,8 @@ export type NavItem = {
   icon: LucideIcon;
   /** Shown only when the user holds this permission (UI hint; the API enforces it). */
   permission?: string;
+  /** Shown when the user holds any of these permissions (instead of `permission`). */
+  anyPermission?: string[];
   anyScope?: boolean;
   superAdminOnly?: boolean;
 };
@@ -115,9 +123,25 @@ export const navGroups: NavGroup[] = [
     id: "inventory",
     label: "nav.groups.inventory",
     icon: Boxes,
-    items: [{ href: "/inventory/products", label: "nav.products", icon: Package, permission: "product:read" }],
+    items: [
+      { href: "/inventory/products", label: "nav.products", icon: Package, permission: "product:read" },
+      { href: "/inventory/warehouses", label: "nav.warehouses", icon: Warehouse, permission: "warehouse:read", anyScope: true },
+      { href: "/inventory/stock", label: "nav.stock", icon: Boxes, permission: "inventory:read", anyScope: true },
+      { href: "/inventory/documents", label: "nav.stockDocuments", icon: ArrowLeftRight, permission: "inventory:read", anyScope: true },
+      { href: "/inventory/movements", label: "nav.movements", icon: History, permission: "inventory:read", anyScope: true },
+    ],
   },
-  { id: "procurement", label: "nav.groups.procurement", icon: Truck, items: [], plannedPhase: 4 },
+  {
+    id: "procurement",
+    label: "nav.groups.procurement",
+    icon: Truck,
+    items: [
+      { href: "/procurement", label: "nav.procurementDashboard", icon: LayoutDashboard, anyPermission: ["purchase_order:read", "purchase_request:read"] },
+      { href: "/procurement/suppliers", label: "nav.suppliers", icon: Factory, permission: "supplier:read" },
+      { href: "/procurement/requests", label: "nav.purchaseRequests", icon: ClipboardList, anyPermission: ["purchase_request:read", "purchase_request:create"] },
+      { href: "/procurement/orders", label: "nav.purchaseOrders", icon: ShoppingCart, permission: "purchase_order:read" },
+    ],
+  },
   { id: "finance", label: "nav.groups.finance", icon: Wallet, items: [], plannedPhase: 5 },
   { id: "approvals", label: "nav.groups.approvals", icon: Briefcase, items: [], plannedPhase: 5 },
   { id: "documents", label: "nav.groups.documents", icon: FileText, items: [], plannedPhase: 6 },
@@ -136,11 +160,15 @@ export const navGroups: NavGroup[] = [
   },
 ];
 
+/** The most specific nav item for a path ("/procurement/orders" wins over "/procurement"). */
 export function findNavItem(pathname: string): { group: NavGroup; item: NavItem } | null {
+  let best: { group: NavGroup; item: NavItem } | null = null;
   for (const group of navGroups) {
     for (const item of group.items) {
-      if (pathname === item.href || pathname.startsWith(item.href + "/")) return { group, item };
+      if ((pathname === item.href || pathname.startsWith(item.href + "/")) && (!best || item.href.length > best.item.href.length)) {
+        best = { group, item };
+      }
     }
   }
-  return null;
+  return best;
 }

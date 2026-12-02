@@ -24,12 +24,14 @@ import { useCompanyKey, useSession } from "@/providers/session-provider";
 import type { OrderDetail, OrderRow, Page } from "@/types/api";
 
 import { formatMoney } from "../hr/shared";
+import { FulfillmentPanel } from "../inventory/fulfillment-panel";
 import { useStores } from "../stores/stores-view";
 
 const FINANCIAL = ["PAID", "PENDING", "AUTHORIZED", "PARTIALLY_PAID", "PARTIALLY_REFUNDED", "REFUNDED", "VOIDED", "EXPIRED"];
 
 export function OrderSheet({ orderId, onClose }: { orderId: string | null; onClose: () => void }) {
   const { t, locale } = useI18n();
+  const { canAnyScope } = useSession();
   const key = useCompanyKey();
   const detail = useQuery({ queryKey: key("orders", orderId, "detail"), queryFn: () => api.get<OrderDetail>(`/api/v1/orders/${orderId}`), enabled: !!orderId });
   const d = detail.data;
@@ -67,6 +69,7 @@ export function OrderSheet({ orderId, onClose }: { orderId: string | null; onClo
                 <p>{t("orders.total")}: <b>{formatMoney(d.order.totalPrice, d.order.currency, locale)}</b></p>
                 {Number(d.order.totalRefunded) > 0 && <p className="text-destructive">{t("orders.refunded")}: {formatMoney(d.order.totalRefunded, d.order.currency, locale)}</p>}
               </div>
+              {(canAnyScope("inventory:read") || canAnyScope("inventory:create")) && <FulfillmentPanel orderId={d.order.id} />}
             </>
           )}
         </div>

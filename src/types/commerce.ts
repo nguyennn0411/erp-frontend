@@ -62,13 +62,15 @@ export type CustomerRow = {
 
 export type ProductRow = {
   id: string; name: string; vendor: string | null; productType: string | null; status: "ACTIVE" | "DRAFT" | "ARCHIVED";
-  source: "INTERNAL" | "SHOPIFY"; variantCount: number; skus: string[]; storeCount: number; updatedAt: string;
+  source: "INTERNAL" | "SHOPIFY"; variantCount: number; skus: string[]; storeCount: number; categoryName: string | null;
+  brandName: string | null; updatedAt: string;
 };
 
 export type ProductDetail = {
   id: string; name: string; description: string | null; vendor: string | null; productType: string | null;
   status: ProductRow["status"]; source: ProductRow["source"]; version: number; createdAt: string; updatedAt: string;
-  variants: { id: string; sku: string | null; title: string; barcode: string | null;
+  categoryId: string | null; categoryName: string | null; brandId: string | null; brandName: string | null;
+  variants: { id: string; sku: string | null; title: string; barcode: string | null; unit: string; version: number;
     listings: { storeId: string; storeName: string | null; externalId: string; title: string; price: number; currency: string | null;
       inventoryQuantity: number | null; deleted: boolean }[] }[];
   listings: { storeId: string; storeName: string | null; externalId: string; handle: string | null; title: string; status: string;

@@ -65,7 +65,6 @@ export const viCommerce = {
     vendor: "Nhà cung cấp", type: "Loại", variants: "Biến thể", skus: "SKU", stores: "Cửa hàng", listings: "Niêm yết theo cửa hàng",
     price: "Giá bán", inventory: "Tồn (Shopify)", statuses: { ACTIVE: "Đang bán", DRAFT: "Nháp", ARCHIVED: "Lưu trữ" },
     sources: { INTERNAL: "Nội bộ", SHOPIFY: "Shopify" }, deleted: "Đã xóa trên Shopify", edit: "Sửa thông tin nội bộ",
-    phase4: "Tạo sản phẩm nội bộ, giá vốn, kho và tồn kho thực tế sẽ có ở Phase 4.",
   },
   dashboardCommerce: { title: "Bán hàng 30 ngày", orders: "Đơn hàng", revenue: "Doanh thu", aov: "TB/đơn", refundRate: "Hoàn tiền" },
 };

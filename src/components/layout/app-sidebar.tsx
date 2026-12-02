@@ -11,7 +11,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/providers/session-provider";
 
-import { navGroups, type NavItem } from "./nav";
+import { findNavItem, navGroups, type NavItem } from "./nav";
 
 export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -20,8 +20,9 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   const visible = (item: NavItem) => {
     if (item.superAdminOnly) return user.superAdmin;
-    if (!item.permission) return true;
-    return item.anyScope ? canAnyScope(item.permission) : can(item.permission);
+    const perms = item.anyPermission ?? (item.permission ? [item.permission] : []);
+    if (perms.length === 0) return true;
+    return perms.some((perm) => (item.anyScope ? canAnyScope(perm) : can(perm)));
   };
 
   return (
@@ -68,7 +69,7 @@ export function AppSidebar({ onNavigate }: { onNavigate?: () => void }) {
                 </div>
                 <ul className="flex flex-col gap-0.5">
                   {items.map((item) => {
-                    const active = pathname === item.href || pathname.startsWith(item.href + "/");
+                    const active = findNavItem(pathname)?.item.href === item.href;
                     return (
                       <li key={item.href}>
                         <Link

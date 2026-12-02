@@ -1,9 +1,11 @@
 import { viCommerce, viCommerceErrors, viCommerceNav } from "./vi-commerce";
 import { viHr, viHrErrors, viHrNav } from "./vi-hr";
+import { viInventory, viInventoryErrors, viInventoryNav } from "./vi-inventory";
 
 export const vi = {
   ...viHr,
   ...viCommerce,
+  ...viInventory,
   app: { name: "Company ERP Pro", tagline: "Nền tảng quản trị doanh nghiệp" },
   common: {
     save: "Lưu", cancel: "Hủy", create: "Tạo mới", edit: "Sửa", delete: "Xóa", close: "Đóng", confirm: "Xác nhận",
@@ -27,6 +29,7 @@ export const vi = {
     notYet: "Chưa triển khai — dự kiến {phase}",
     ...viHrNav,
     ...viCommerceNav,
+    ...viInventoryNav,
   },
   topbar: {
     searchHint: "Tìm kiếm (Ctrl+K)", theme: "Giao diện", light: "Sáng", dark: "Tối", system: "Theo hệ thống",
@@ -161,6 +164,7 @@ export const vi = {
     DATA_CONFLICT: "Dữ liệu bị trùng hoặc xung đột",
     ...viHrErrors,
     ...viCommerceErrors,
+    ...viInventoryErrors,
   },
   validation: {
     required: "Không được để trống", email: "Email không hợp lệ", code: "Chỉ gồm chữ, số, - và _", maxLength: "Tối đa {n} ký tự",

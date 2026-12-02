@@ -172,3 +172,4 @@ export type AdminUser = {
 
 export * from "./hr";
 export * from "./commerce";
+export * from "./inventory";
