@@ -62,7 +62,12 @@ function OrderDialog({ order, open, onOpenChange, onSaved }: {
   const supplier = suppliers.data?.items.find((s) => s.id === supplierId);
   // suggest the supplier's list price when a variant is picked without a price
   const onLines = async (next: LineDraft[]) => {
-    setLines(next);
+    // a suggested price may have arrived after `next` was computed from the last render: do not lose it
+    setLines((cur) => next.map((l) => {
+      const now = cur.find((x) => x.key === l.key);
+      const rendered = lines.find((x) => x.key === l.key);
+      return now && rendered && l.price === rendered.price && now.price !== rendered.price && now.variant?.id === l.variant?.id ? { ...l, price: now.price } : l;
+    }));
     if (!supplierId) return;
     for (const l of next) {
       const before = lines.find((x) => x.key === l.key);

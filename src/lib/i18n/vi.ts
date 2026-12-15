@@ -1,11 +1,13 @@
 import { viCommerce, viCommerceErrors, viCommerceNav } from "./vi-commerce";
 import { viHr, viHrErrors, viHrNav } from "./vi-hr";
 import { viInventory, viInventoryErrors, viInventoryNav } from "./vi-inventory";
+import { viWorkflow, viWorkflowErrors, viWorkflowNav } from "./vi-workflow";
 
 export const vi = {
   ...viHr,
   ...viCommerce,
   ...viInventory,
+  ...viWorkflow,
   app: { name: "Company ERP Pro", tagline: "Nền tảng quản trị doanh nghiệp" },
   common: {
     save: "Lưu", cancel: "Hủy", create: "Tạo mới", edit: "Sửa", delete: "Xóa", close: "Đóng", confirm: "Xác nhận",
@@ -19,7 +21,7 @@ export const vi = {
   },
   nav: {
     groups: {
-      dashboard: "Dashboard", company: "Công ty", hr: "Nhân sự", work: "Công việc & Dự án", crm: "CRM & Kinh doanh",
+      dashboard: "Dashboard", company: "Công ty", hr: "Nhân sự", work: "Công việc & Dự án", workflow: "Vận hành", crm: "CRM & Kinh doanh",
       shopify: "Shopify Stores", inventory: "Sản phẩm & Kho", procurement: "Nhà cung cấp & Mua hàng", finance: "Tài chính",
       approvals: "Phê duyệt", documents: "Tài liệu", reports: "Báo cáo", admin: "Quản trị hệ thống",
     },
@@ -30,6 +32,7 @@ export const vi = {
     ...viHrNav,
     ...viCommerceNav,
     ...viInventoryNav,
+    ...viWorkflowNav,
   },
   topbar: {
     searchHint: "Tìm kiếm (Ctrl+K)", theme: "Giao diện", light: "Sáng", dark: "Tối", system: "Theo hệ thống",
@@ -165,6 +168,7 @@ export const vi = {
     ...viHrErrors,
     ...viCommerceErrors,
     ...viInventoryErrors,
+    ...viWorkflowErrors,
   },
   validation: {
     required: "Không được để trống", email: "Email không hợp lệ", code: "Chỉ gồm chữ, số, - và _", maxLength: "Tối đa {n} ký tự",

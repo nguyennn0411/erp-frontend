@@ -1,10 +1,14 @@
 import {
   Activity,
   ArrowLeftRight,
+  ClipboardCheck,
   ClipboardList,
   Factory,
   History,
   ShoppingCart,
+  SquareKanban,
+  UsersRound,
+  Workflow,
   Warehouse,
   BarChart3,
   Boxes,
@@ -91,6 +95,17 @@ export const navGroups: NavGroup[] = [
       { href: "/hr/leave", label: "nav.leave", icon: CalendarDays, permission: "leave:read", anyScope: true },
       { href: "/hr/payroll", label: "nav.payroll", icon: Wallet, permission: "payroll:read" },
       { href: "/hr/kpi", label: "nav.kpi", icon: Target, permission: "kpi:read", anyScope: true },
+    ],
+  },
+  {
+    id: "workflow",
+    label: "nav.groups.workflow",
+    icon: Workflow,
+    items: [
+      { href: "/workflow/products", label: "nav.wfProducts", icon: Package, permission: "workflow:read" },
+      { href: "/workflow/tasks", label: "nav.wfTasks", icon: SquareKanban, permission: "workflow:read" },
+      { href: "/workflow/qc", label: "nav.wfQc", icon: ClipboardCheck, permission: "workflow:read" },
+      { href: "/workflow/team", label: "nav.wfTeam", icon: UsersRound, permission: "workflow:read" },
     ],
   },
   {
