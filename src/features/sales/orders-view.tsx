@@ -24,6 +24,7 @@ import { useCompanyKey, useSession } from "@/providers/session-provider";
 import type { OrderDetail, OrderRow, Page } from "@/types/api";
 
 import { formatMoney } from "../hr/shared";
+import { Address, Personalisation } from "../fulfillment/shared";
 import { FulfillmentPanel } from "../inventory/fulfillment-panel";
 import { useStores } from "../stores/stores-view";
 
@@ -57,7 +58,8 @@ export function OrderSheet({ orderId, onClose }: { orderId: string | null; onClo
                   {d.items.map((i) => (
                     <TableRow key={i.id}>
                       <TableCell>{i.title}{i.variantTitle && <span className="text-muted-foreground"> · {i.variantTitle}</span>}
-                        {i.variantId && <span className="ml-1 text-xs text-emerald-600" title={t("orders.linkedVariant")}>●</span>}</TableCell>
+                        {i.variantId && <span className="ml-1 text-xs text-emerald-600" title={t("orders.linkedVariant")}>●</span>}
+                        <Personalisation attributes={i.attributes ?? []} /></TableCell>
                       <TableCell className="font-mono text-xs">{i.sku ?? "—"}</TableCell>
                       <TableCell>{i.currentQuantity}{i.currentQuantity !== i.quantity && <span className="text-muted-foreground"> / {i.quantity}</span>}</TableCell>
                       <TableCell>{formatMoney(i.unitPrice, d.order.currency, locale)}</TableCell>
@@ -65,11 +67,18 @@ export function OrderSheet({ orderId, onClose }: { orderId: string | null; onClo
                   ))}
                 </TableBody>
               </Table>
+              {(d.shipping || d.note || d.shippingMethod) && (
+                <div className="grid gap-3 rounded-md border p-3 text-sm sm:grid-cols-2" data-testid="order-shipping">
+                  <div><p className="mb-1 text-xs font-medium text-muted-foreground">{t("board.shipTo")}</p><Address address={d.shipping} />
+                    {d.shippingMethod && <p className="mt-1 text-xs text-muted-foreground">{d.shippingMethod}</p>}</div>
+                  {d.note && <div><p className="mb-1 text-xs font-medium text-muted-foreground">{t("board.note")}</p><p className="whitespace-pre-wrap">{d.note}</p></div>}
+                </div>
+              )}
               <div className="space-y-1 text-right text-sm">
                 <p>{t("orders.total")}: <b>{formatMoney(d.order.totalPrice, d.order.currency, locale)}</b></p>
                 {Number(d.order.totalRefunded) > 0 && <p className="text-destructive">{t("orders.refunded")}: {formatMoney(d.order.totalRefunded, d.order.currency, locale)}</p>}
               </div>
-              {(canAnyScope("inventory:read") || canAnyScope("inventory:create")) && <FulfillmentPanel orderId={d.order.id} />}
+              {(canAnyScope("inventory:read") || canAnyScope("inventory:create") || canAnyScope("fulfillment:read")) && <FulfillmentPanel orderId={d.order.id} />}
             </>
           )}
         </div>

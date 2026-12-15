@@ -5,7 +5,8 @@ export type ConnectionStatus = "NOT_CONNECTED" | "CONNECTED" | "DISCONNECTED" | 
 export type Store = {
   id: string; code: string; name: string; platform: "SHOPIFY"; shopDomain: string | null; status: "ACTIVE" | "INACTIVE";
   connectionStatus: ConnectionStatus; currency: string | null; timezone: string | null; syncEnabled: boolean;
-  syncIntervalMinutes: number; lastSyncedAt: string | null; lastError: string | null; canManage: boolean; version: number; createdAt: string;
+  syncIntervalMinutes: number; lastSyncedAt: string | null; lastError: string | null; handlingDays: number; canManage: boolean; version: number;
+  createdAt: string;
 };
 
 export type ShopifyStatus = { configured: boolean; apiVersion: string; scopes: string; webhooksEnabled: boolean; jobsEnabled: boolean };
@@ -13,7 +14,7 @@ export type ShopifyStatus = { configured: boolean; apiVersion: string; scopes: s
 export type StoreConnection = {
   storeId: string; shopDomain: string; shopName: string | null; scopes: string; apiVersion: string; connected: boolean;
   expiringToken: boolean; accessTokenExpiresAt: string | null; refreshTokenExpiresAt: string | null; connectedAt: string;
-  productsSyncedAt: string | null; customersSyncedAt: string | null; ordersSyncedAt: string | null;
+  productsSyncedAt: string | null; customersSyncedAt: string | null; ordersSyncedAt: string | null; missingScopes: string[];
 };
 
 export type JobStatus = "QUEUED" | "RUNNING" | "SUCCEEDED" | "FAILED" | "CANCELLED";
@@ -47,11 +48,34 @@ export type OrderRow = {
   totalRefunded: number; itemCount: number; placedAt: string; cancelledAt: string | null;
 };
 
+export type Attribute = { key: string; value: string | null };
+
+export type ShippingAddress = {
+  name: string | null; company: string | null; phone: string | null; address1: string | null; address2: string | null; city: string | null;
+  province: string | null; zip: string | null; country: string | null; countryCode: string | null;
+};
+
 export type OrderDetail = {
   order: OrderRow; externalId: string; closedAt: string | null; externalUpdatedAt: string | null;
   items: { id: string; title: string; variantTitle: string | null; sku: string | null; quantity: number; currentQuantity: number;
-    unitPrice: number; variantId: string | null }[];
+    unitPrice: number; variantId: string | null; attributes: Attribute[] }[];
+  note: string | null; shipping: ShippingAddress | null; shippingMethod: string | null;
+  work: { stage: WorkStage; dueAt: string | null; assigneeUserId: string | null; flag: WorkFlag | null } | null;
 };
+
+export type WorkStage = "NEW" | "IN_PRODUCTION" | "READY_TO_SHIP" | "SHIPPED" | "ON_HOLD" | "CANCELLED";
+export type WorkFlag = "CANCELLED_AFTER_START" | "CHANGED_AFTER_START";
+
+export type FulfillmentCard = {
+  orderId: string; orderName: string; storeId: string; storeName: string | null; placedAt: string; dueAt: string | null; overdue: boolean;
+  stage: WorkStage; flag: WorkFlag | null; assigneeUserId: string | null; assigneeName: string | null; financialStatus: string | null;
+  storeFulfillmentStatus: string | null; email: string | null; shipping: ShippingAddress | null; shippingMethod: string | null;
+  note: string | null; internalNote: string | null;
+  items: { itemId: string; title: string; variantTitle: string | null; sku: string | null; quantity: number; attributes: Attribute[] }[];
+  version: number;
+};
+
+export type FulfillmentCounts = { byStage: Record<WorkStage, number>; overdue: number; flagged: number };
 
 export type CustomerRow = {
   id: string; fullName: string; email: string | null; phone: string | null; source: "INTERNAL" | "SHOPIFY";

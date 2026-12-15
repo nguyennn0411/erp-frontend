@@ -54,7 +54,8 @@ export type OrderFulfillment = {
   lines: { orderItemId: string; variantId: string | null; title: string; sku: string | null; quantity: number; fulfilled: number;
     reserved: number; reservedWarehouseId: string | null; remaining: number }[];
   fulfillments: { id: string; number: string; warehouseId: string; warehouseCode: string | null; documentId: string;
-    trackingCompany: string | null; trackingNumber: string | null; createdAt: string;
+    trackingCompany: string | null; trackingNumber: string | null; trackingUrl: string | null;
+    storeStatus: "NOT_APPLICABLE" | "PENDING" | "SYNCED" | "FAILED"; storeError: string | null; createdAt: string;
     lines: { orderItemId: string; quantity: number }[] }[];
   canOperate: boolean;
 };

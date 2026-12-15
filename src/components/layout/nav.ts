@@ -15,6 +15,7 @@ import {
   Clock,
   Contact,
   Package,
+  PackageCheck,
   Receipt,
   RefreshCw,
   Store,
@@ -108,6 +109,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { href: "/crm/customers", label: "nav.customers", icon: Contact, permission: "customer:read" },
       { href: "/sales/orders", label: "nav.orders", icon: Receipt, permission: "order:read", anyScope: true },
+      { href: "/fulfillment", label: "nav.fulfillmentBoard", icon: PackageCheck, permission: "fulfillment:read" },
     ],
   },
   {

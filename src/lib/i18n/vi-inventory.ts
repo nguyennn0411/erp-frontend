@@ -2,7 +2,7 @@
 export const viInventoryNav = {
   warehouses: "Kho hàng", stock: "Tồn kho", stockDocuments: "Nhập / xuất kho", movements: "Sổ kho",
   procurementDashboard: "Tổng quan mua hàng", suppliers: "Nhà cung cấp", purchaseRequests: "Đề nghị mua hàng",
-  purchaseOrders: "Đơn mua hàng",
+  purchaseOrders: "Đơn mua hàng", fulfillmentBoard: "Xử lý đơn hàng",
 };
 
 export const viInventoryErrors = {
@@ -61,9 +61,37 @@ export const viInventoryErrors = {
   INVALID_AMOUNT: "Số tiền không hợp lệ",
   OVERPAYMENT: "Số tiền vượt quá công nợ còn lại",
   FUTURE_DATE: "Ngày không được ở tương lai",
+  STAGE_CLOSED: "Đơn đã gửi hoặc đã hủy — không chuyển công đoạn được nữa",
+  INVALID_STAGE: "Hãy ghi nhận gửi hàng để chuyển sang Đã gửi",
+  INVALID_ASSIGNEE: "Người được giao không còn là thành viên công ty",
+  INVALID_SELECTION: "Chọn từ 1 đến 200 đơn",
+  TOO_MANY: "In tối đa 200 đơn mỗi lần",
+  NOT_RETRYABLE: "Chỉ gửi lại được lần giao chưa cập nhật lên cửa hàng",
 };
 
 export const viInventory = {
+  board: {
+    title: "Xử lý đơn hàng", subtitle: "Đơn từ cửa hàng: sản xuất → đóng gói → gửi hàng, kèm nội dung cá nhân hóa và địa chỉ giao",
+    empty: "Không có đơn nào", open: "Đang xử lý", stage: "Công đoạn", assignee: "Người phụ trách", due: "Hạn gửi", overdue: "Trễ hạn",
+    flagged: "Cần chú ý", mine: "Của tôi", unassigned: "Chưa giao", allStores: "Tất cả cửa hàng", order: "Đơn", shipTo: "Gửi đến",
+    items: "Sản phẩm & cá nhân hóa", note: "Ghi chú của khách", internalNote: "Ghi chú nội bộ", moveTo: "Chuyển sang",
+    assignMe: "Nhận việc", assignTo: "Giao cho", unassign: "Bỏ giao", printProduction: "In phiếu sản xuất", printPacking: "In phiếu đóng gói",
+    selected: "Đã chọn {count} đơn", ship: "Gửi hàng", acknowledge: "Đã xem", detail: "Chi tiết đơn",
+    stages: { NEW: "Mới", IN_PRODUCTION: "Đang sản xuất", READY_TO_SHIP: "Chờ gửi", SHIPPED: "Đã gửi", ON_HOLD: "Tạm giữ", CANCELLED: "Đã hủy" },
+    flags: { CANCELLED_AFTER_START: "Khách hủy sau khi đã bắt đầu làm", CHANGED_AFTER_START: "Khách sửa đơn sau khi đã bắt đầu làm" },
+  },
+  ship: {
+    title: "Gửi hàng", noStock: "Không trừ kho (hàng làm theo đơn)", warehouse: "Trừ kho", carrier: "Đơn vị vận chuyển",
+    trackingNumber: "Mã vận đơn", trackingUrl: "Link tra cứu (không bắt buộc)", notify: "Shopify gửi email báo khách",
+    confirm: "Xác nhận đã gửi", storeStatus: { NOT_APPLICABLE: "Không đồng bộ", PENDING: "Đang cập nhật Shopify…", SYNCED: "Đã cập nhật Shopify",
+      FAILED: "Cập nhật Shopify lỗi" }, retry: "Gửi lại lên Shopify",
+    hint: "Shopify sẽ chuyển đơn sang Fulfilled và (nếu chọn) gửi email kèm mã vận đơn cho khách.",
+  },
+  print: { production: "PHIẾU SẢN XUẤT", packing: "PHIẾU ĐÓNG GÓI", print: "In", qty: "SL", personalisation: "Cá nhân hóa", method: "Vận chuyển" },
+  storePerms: {
+    missing: "Cửa hàng chưa cấp quyền mới cho ERP: {scopes}. Cần cấp quyền để gửi mã vận đơn lên Shopify.",
+    grant: "Cấp quyền mới", handlingDays: "Số ngày xử lý (hạn gửi)",
+  },
   catalog: {
     newProduct: "Thêm sản phẩm", category: "Danh mục", brand: "Thương hiệu", allCategories: "Tất cả danh mục",
     allBrands: "Tất cả thương hiệu", manage: "Danh mục & thương hiệu", categories: "Danh mục", brands: "Thương hiệu",
@@ -111,7 +139,7 @@ export const viInventory = {
     warehouse: "Kho xuất", reserve: "Giữ hàng", release: "Bỏ giữ hàng", ship: "Giao hàng", shipAll: "Giao toàn bộ phần còn lại",
     ordered: "Đặt", fulfilled: "Đã giao", reserved: "Đang giữ", remaining: "Còn lại", unmapped: "Chưa liên kết sản phẩm ERP",
     trackingCompany: "Đơn vị vận chuyển", trackingNumber: "Mã vận đơn", shipments: "Lần giao", none: "Chưa giao lần nào",
-    note: "Giao hàng trong ERP trừ tồn kho (bút toán bán hàng). Trạng thái giao hàng trên Shopify không bị thay đổi.",
+    note: "Gửi hàng từ kho sẽ trừ tồn; chọn \"Không trừ kho\" cho hàng làm theo đơn. Đơn Shopify được cập nhật Fulfilled kèm mã vận đơn.",
   },
   suppliers: {
     title: "Nhà cung cấp", subtitle: "Hồ sơ, bảng giá theo sản phẩm, đánh giá chất lượng và giao hàng", add: "Thêm nhà cung cấp",

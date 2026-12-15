@@ -211,8 +211,10 @@ function SettingsCard({ store }: { store: Store }) {
   const [code, setCode] = useState(store.code);
   const [enabled, setEnabled] = useState(store.syncEnabled);
   const [interval, setIntervalMinutes] = useState(String(store.syncIntervalMinutes));
+  const [handling, setHandling] = useState(String(store.handlingDays ?? 3));
   const save = useMutation({
-    mutationFn: () => api.put(`/api/v1/stores/${store.id}`, { code, name, status: store.status, syncEnabled: enabled, syncIntervalMinutes: Number(interval), version: store.version }),
+    mutationFn: () => api.put(`/api/v1/stores/${store.id}`, { code, name, status: store.status, syncEnabled: enabled, syncIntervalMinutes: Number(interval),
+      handlingDays: Number(handling), version: store.version }),
     onSuccess: () => { toast.success(t("common.saved")); void qc.invalidateQueries({ queryKey: key("stores") }); },
     onError: (e) => toast.error(errorMessage(e, tDynamic)),
   });
@@ -224,6 +226,7 @@ function SettingsCard({ store }: { store: Store }) {
           <TextField id="st-code" label={t("common.code")} value={code} onChange={(e) => setCode(e.target.value)} />
           <TextField id="st-name" label={t("common.name")} value={name} onChange={(e) => setName(e.target.value)} />
           <TextField id="st-int" type="number" min={5} max={1440} label={t("stores.syncInterval")} value={interval} onChange={(e) => setIntervalMinutes(e.target.value)} />
+          <TextField id="st-handling" type="number" min={0} max={60} label={t("storePerms.handlingDays")} value={handling} onChange={(e) => setHandling(e.target.value)} />
           <label className="flex items-center gap-2 self-end pb-2 text-sm"><Checkbox checked={enabled} onCheckedChange={(v) => setEnabled(!!v)} />{t("stores.syncEnabled")}</label>
         </div>
         <Button disabled={save.isPending || !name.trim()} onClick={() => save.mutate()}>{t("common.save")}</Button>
@@ -258,8 +261,15 @@ export function StoreDetailView({ id, connected, error }: { id: string; connecte
   const stats = dashboard.data?.stores.find((r) => r.storeId === id);
   const currency = stats?.currency ?? s.currency ?? "VND";
   const isConnected = s.connectionStatus === "CONNECTED";
+  const missing = isConnected ? c?.missingScopes ?? [] : [];
   return (
     <div>
+      {missing.length > 0 && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-md border border-amber-400 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-100" data-testid="missing-scopes">
+          <span>{t("storePerms.missing", { scopes: missing.join(", ") })}</span>
+          {s.canManage && <Button size="sm" onClick={() => setReconnect(true)}>{t("storePerms.grant")}</Button>}
+        </div>
+      )}
       <PageHeader title={s.name} description={`${s.code} · ${s.shopDomain ?? c?.shopDomain ?? "—"}`} actions={<>
         <StatusBadge status={CONNECTION_TONE[s.connectionStatus]}>{t(`stores.statuses.${s.connectionStatus}`)}</StatusBadge>
         {isConnected && (
