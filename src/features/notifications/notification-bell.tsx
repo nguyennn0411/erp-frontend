@@ -14,7 +14,7 @@ import { ProductSheet } from "@/features/workflow/products-view";
 import { TaskSheet } from "@/features/workflow/task-sheet";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime, formatNumber } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { useCompanyKey } from "@/providers/session-provider";
@@ -29,6 +29,7 @@ function NoticeItem({ notice, onOpen }: { notice: Notice; onOpen: () => void }) 
   const digest = COUNTS.filter((k) => p[k]).map((k) => t(`notice.counts.${k}`, { count: p[k] })).join(" · ");
   const route = p.from && p.to ? `${tDynamic(`wf.departments.${p.from}`)} → ${tDynamic(`wf.departments.${p.to}`)}` : null;
   const due = notice.kind === "TASK_ASSIGNED" || notice.kind === "TASK_RESCHEDULED" ? t("notice.due", { date: formatDate(p.date, locale) }) : null;
+  const sla = p.sla ? t("notice.sla", { sla: tDynamic(`wf.metric.names.${p.sla}`, p.sla), limit: formatNumber(Number(p.limit), locale), unit: tDynamic(`wf.metric.units.${p.unit}`, "") }) : null;
   return (
     <li>
       <button type="button" onClick={onOpen} data-testid="notice" data-read={notice.read} className="flex w-full gap-2 px-3 py-2.5 text-left hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none">
@@ -36,8 +37,9 @@ function NoticeItem({ notice, onOpen }: { notice: Notice; onOpen: () => void }) 
         <span className="min-w-0 flex-1 space-y-0.5">
           <span className={cn("block", !notice.read && "font-medium")}>{tDynamic(`notice.kinds.${notice.kind}`, t("notice.other"), p)}</span>
           {(p.name || digest) && <span className="block break-words">{digest || [p.name, p.product].filter(Boolean).join(" · ")}</span>}
+          {sla && <span className="block break-words text-muted-foreground">{sla}</span>}
           {p.detail && <span className="line-clamp-2 break-words text-muted-foreground">{p.detail}</span>}
-          <span className="block text-xs text-muted-foreground">{[route, due, p.actor, formatDateTime(notice.createdAt, locale)].filter(Boolean).join(" · ")}</span>
+          <span className="block text-xs text-muted-foreground">{[route, due, p.person && t("notice.waitsFor", { person: p.person }), p.actor, formatDateTime(notice.createdAt, locale)].filter(Boolean).join(" · ")}</span>
         </span>
       </button>
     </li>
@@ -87,7 +89,7 @@ export function NotificationBell() {
     void qc.invalidateQueries({ queryKey: key("workflow") });
     if (n.subjectType === "workflow_task") setTask(n.subjectId);
     else if (n.subjectType === "workflow_product") setProduct(n.subjectId);
-    else router.push(n.kind === "TASKS_IMPORTED" ? "/workflow/tasks" : "/workflow/overview");
+    else router.push(n.kind === "TASKS_IMPORTED" ? "/workflow/tasks" : n.kind.startsWith("SLA_") ? "/workflow/metrics" : "/workflow/overview");
   };
 
   return (

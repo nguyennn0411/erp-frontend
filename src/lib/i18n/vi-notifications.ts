@@ -18,7 +18,9 @@ export const viNotifications = {
       CHANGE_PROPOSED: "Thay đổi chờ duyệt", CHANGE_TASK: "Dữ liệu đã đổi, bạn cần cập nhật", CHANGE_APPROVED: "Dữ liệu sản phẩm đã đổi", CHANGE_CRITICAL: "Thay đổi nghiêm trọng: giá, checkout hoặc quảng cáo",
       CHANGE_REJECTED: "Thay đổi của bạn bị từ chối",
       DAILY_REMINDER: "Việc của bạn hôm nay", TEAM_REMINDER: "Cả đội đang trễ",
+      SLA_LATE: "Quá hạn SLA, cần bạn xử lý", SLA_LATE_MANY: "{count} việc quá hạn SLA, cần bạn xử lý", SLA_LATE_TEAM: "Việc trong đội quá hạn SLA", SLA_LATE_TEAM_MANY: "{count} việc trong đội quá hạn SLA",
     },
+    sla: "{sla}: đã chờ quá {limit} {unit}", waitsFor: "Đang chờ {person}",
     counts: { overdue: "{count} việc quá hạn", soon: "{count} việc đến hạn", check: "{count} việc chờ bạn kiểm", receive: "{count} bàn giao chờ nhận", issues: "{count} lỗi cần sửa" },
   },
 };
