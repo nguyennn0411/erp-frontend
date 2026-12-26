@@ -89,3 +89,15 @@ export type WfProductDetail = {
   webEligible: boolean; adsEligible: boolean; c3: WfC3; tasks: WfTask[];
   canSubmit: boolean; canApprove: boolean; canReopen: boolean; version: number;
 };
+
+export type WfChangeKind = "PRICE" | "SKU" | "SPEC" | "IMAGE" | "CONTENT";
+export type WfImpact = "YES" | "CHECK" | "NO";
+export type WfDataUser = { department: WfDepartment; people: string[]; uses: string[] };
+export type WfChange = {
+  id: string; number: string; productId: string; productCode: string; productName: string; sourceDepartment: WfDepartment; kind: WfChangeKind; description: string;
+  oldValue: string; newValue: string; effectiveDate: string; versionRef: string; link: string | null; critical: boolean;
+  status: "PROPOSED" | "APPROVED" | "REJECTED" | "WITHDRAWN"; authorName: string | null; createdAt: string; decidedByName: string | null; decidedAt: string | null;
+  decisionNote: string | null; pending: number; actions: ("APPROVE" | "REJECT" | "WITHDRAW")[];
+  parties: { department: WfDepartment; impact: WfImpact; note: string; assigneeName: string | null; deadline: string | null; taskId: string | null; taskNumber: string | null;
+    taskStatus: WfStatus | null }[];
+};

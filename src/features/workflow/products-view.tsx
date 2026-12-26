@@ -27,6 +27,7 @@ import type { Page, ProductRow, WfProductDetail, WfProductRow } from "@/types/ap
 
 import { IdSelect, StatusBadge } from "../hr/shared";
 import { C3Section } from "./c3";
+import { ProductChanges } from "./changes";
 import { TaskCard, useWfProducts, useWfTeam } from "./shared";
 import { TaskFormDialog, TaskSheet } from "./task-sheet";
 
@@ -184,6 +185,7 @@ export function ProductSheet({ id, onClose }: { id: string | null; onClose: () =
                 )}
               </section>
               <C3Section d={d} />
+              <ProductChanges productId={d.product.id} onOpenTask={setTask} />
               <section><h3 className="mb-2 text-sm font-medium">{t("wf.progress")} ({d.tasks.length})</h3>
                 <div className="grid gap-2 sm:grid-cols-2">{d.tasks.length === 0 ? <p className="text-sm text-muted-foreground">{t("wf.noTasks")}</p> : d.tasks.map((x) => <TaskCard key={x.id} task={x} onOpen={setTask} showStatus />)}</div></section>
             </>

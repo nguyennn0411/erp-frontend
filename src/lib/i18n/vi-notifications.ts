@@ -14,6 +14,8 @@ export const viNotifications = {
       C2_REOPENED: "C2 mở lại, việc liên quan tạm dừng", C3_SUBMITTED: "C3 chờ duyệt", C3_WEB_APPROVED: "Đã duyệt đăng web, chờ quyết định ra mắt", C3_ADS_APPROVED: "Đã duyệt chạy Ads, chờ quyết định ra mắt",
       LAUNCH_GO: "Quyết định: bán và chạy Ads", LAUNCH_GO_ORGANIC: "Quyết định: bán, chưa chạy Ads", LAUNCH_HOLD: "Quyết định: tạm hoãn ra mắt", LAUNCH_NO_GO: "Quyết định: không bán",
       LAUNCH_REVOKED: "Quyết định ra mắt bị hủy vì một mục C3 không còn đạt",
+      CHANGE_PROPOSED: "Thay đổi chờ duyệt", CHANGE_TASK: "Dữ liệu đã đổi, bạn cần cập nhật", CHANGE_APPROVED: "Dữ liệu sản phẩm đã đổi", CHANGE_CRITICAL: "Thay đổi nghiêm trọng: giá, checkout hoặc quảng cáo",
+      CHANGE_REJECTED: "Thay đổi của bạn bị từ chối",
       DAILY_REMINDER: "Việc của bạn hôm nay", TEAM_REMINDER: "Cả đội đang trễ",
     },
     counts: { overdue: "{count} việc quá hạn", soon: "{count} việc đến hạn", check: "{count} việc chờ bạn kiểm", receive: "{count} bàn giao chờ nhận", issues: "{count} lỗi cần sửa" },

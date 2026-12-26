@@ -1,7 +1,13 @@
 /** Operations workflow Vietnamese strings, merged into the main dictionary. */
-export const viWorkflowNav = { wfOverview: "Điều phối", wfHandoffs: "Bàn giao", wfIssues: "Sự cố", wfProducts: "Sản phẩm (R&D → Ads)", wfTasks: "Bảng việc", wfQc: "QC & duyệt", wfTeam: "Đội vận hành" };
+export const viWorkflowNav = { wfOverview: "Điều phối", wfHandoffs: "Bàn giao", wfChanges: "Thay đổi", wfIssues: "Sự cố", wfProducts: "Sản phẩm (R&D → Ads)", wfTasks: "Bảng việc", wfQc: "QC & duyệt", wfTeam: "Đội vận hành" };
 
 export const viWorkflowErrors = {
+  CHANGE_PARTIES_MISSING: "Còn phòng đang dùng dữ liệu này chưa được đánh giá — tải lại rồi điền đủ",
+  CHANGE_PARTY_INVALID: "Mỗi phòng khác chỉ một dòng",
+  CHANGE_NOTHING: "Giá trị cũ và mới giống nhau",
+  CHANGE_NOT_NEEDED: "Chưa phòng nào dùng dữ liệu này, chỉ cần bàn giao đúng bản mới",
+  CHANGE_NO_IMPACT: "Không phòng nào bị ảnh hưởng thì không cần báo thay đổi",
+  CRITICAL_CHANGES_OPEN: "Còn thay đổi về giá, checkout hoặc quảng cáo chưa cập nhật xong",
   C2_NOT_COMPLETE: "Sản phẩm chưa xong C2 — việc sẽ tự mở khi C2 được duyệt",
   C2_INCOMPLETE: "C2 chưa đủ: còn mục thiếu, câu hỏi mở hoặc chưa có SKU",
   C2_LOCKED: "C2 đã hoàn tất — cần mở lại trước khi sửa",
@@ -132,6 +138,16 @@ export const viWorkflow = {
       h11Note: "SYS-05 đang ghi H11 là BLOCKED vì chưa có quy trình Fulfillment. Thống nhất với quản lý trước khi dùng.",
       checks: { k1: "Đúng loại bàn giao, đủ thành phần bắt buộc", k2: "Link mở được và nằm trong thư mục đã duyệt", k3: "Đủ số lượng, đúng SKU / Creative ID", k4: "Đúng phiên bản đã duyệt", k5: "Tên file đúng quy tắc",
         k6: "Điểm chưa xác minh đã được nêu rõ", k7: "Dùng được cho công việc của phòng mình (định dạng, tỷ lệ, ngôn ngữ)" },
+    },
+    change: {
+      title: "Thay đổi sau bàn giao", subtitle: "Dữ liệu đã giao mà phải đổi: người khác duyệt, rồi mọi phòng đang dùng được báo và nhận việc cập nhật", open: "Đang xử lý", all: "Tất cả",
+      none: "Không có thay đổi nào", new: "Báo thay đổi", newHint: "Các phòng chỉ nhận tin sau khi thay đổi được duyệt.", source: "Phòng sở hữu dữ liệu", kind: "Loại thay đổi",
+      description: "Thay đổi gì", descriptionHint: "VD: Giá bán size L", oldValue: "Giá trị cũ", newValue: "Giá trị mới", effective: "Áp dụng từ", version: "Phiên bản mới", link: "Link bản mới",
+      live: "Ảnh hưởng checkout hoặc quảng cáo đang chạy (báo giám đốc, chưa sửa xong thì chưa cho bán)", parties: "Các phòng đang dùng dữ liệu này", nobody: "Chưa phòng nào dùng dữ liệu của sản phẩm này, không cần báo thay đổi.",
+      uses: "Đang dùng", impact: "Ảnh hưởng", todo: "Cần cập nhật gì", whyNot: "Vì sao không ảnh hưởng", send: "Gửi duyệt", critical: "Nghiêm trọng", pending: "Còn {count} phòng chưa xong", finished: "Đã cập nhật xong",
+      approve: "Duyệt và báo các phòng", reject: "Từ chối", withdraw: "Rút lại",
+      kinds: { PRICE: "Giá", SKU: "SKU / biến thể", SPEC: "Thông số", IMAGE: "Hình ảnh", CONTENT: "Nội dung" }, impacts: { YES: "Có", CHECK: "Cần kiểm tra", NO: "Không" },
+      statuses: { PROPOSED: "Chờ duyệt", APPROVED: "Đã duyệt", REJECTED: "Từ chối", WITHDRAWN: "Đã rút" },
     },
     issue: {
       title: "Sự cố & lỗi cần sửa", subtitle: "Người phụ trách sửa và ghi nguyên nhân; người khác kiểm tra lại mới được đóng", open: "Đang mở", closedTab: "Đã đóng", mine: "Của tôi", none: "Không có lỗi nào", report: "Báo lỗi", found: "Lỗi phát hiện", add: "Thêm lỗi", remove: "Bỏ lỗi này",

@@ -49,7 +49,7 @@ async function colleague(browser: Browser, admin: Page, company: string, roleId:
  * QC rechecks, the repaired version is received and the task closes. Then the Go-Live list and the coordination page.
  */
 test("coordination: hand-off, return, repair, receipt and Go-Live between departments", async ({ page, browser }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   await signIn(page, email, password);
   await page.goto("/platform/companies");
   await page.getByTestId("create-company").click();
@@ -187,4 +187,32 @@ test("coordination: hand-off, return, repair, receipt and Go-Live between depart
   await page.goto("/workflow/overview");
   await expect(page.getByTestId("wf-totals")).toContainText("1 việc xong");
   await expect(page.getByText("Không có việc nào bị kẹt giữa các phòng")).toBeVisible();
+
+  // the price changes after the hand-off: Website is told and gets work only once the director approved
+  await page.goto("/workflow/changes");
+  await page.getByRole("button", { name: "Báo thay đổi" }).click();
+  await page.getByRole("combobox", { name: "Sản phẩm" }).click();
+  await page.getByRole("option", { name: new RegExp(suffix) }).click();
+  await page.getByLabel("Thay đổi gì").fill("Giá bán size L");
+  await page.getByLabel("Giá trị cũ").fill("30.31 USD");
+  await page.getByLabel("Giá trị mới").fill("27.99 USD");
+  await page.getByLabel("Áp dụng từ").fill("2099-01-01");
+  await page.getByLabel("Phiên bản mới").fill("V03");
+  const party = page.getByTestId("party-WEB");
+  await expect(party).toContainText("Chốt bảng giá và SKU");
+  await expect(party.getByRole("combobox", { name: "Người làm" })).toContainText("Nhanweb"); // who received it
+  await party.getByLabel("Hạn chót").fill("2099-01-01");
+  await expect(page.getByTestId("send-change")).toBeDisabled();
+  await party.getByLabel("Cần cập nhật gì").fill("Sửa giá trên trang sản phẩm");
+  await page.getByTestId("send-change").click();
+  await expect(page.getByTestId("wf-change")).toContainText("Chờ duyệt");
+  await expect(page.getByRole("button", { name: "Duyệt và báo các phòng" })).toHaveCount(0); // not the own change
+  await director.goto("/workflow/changes");
+  await director.getByRole("button", { name: "Duyệt và báo các phòng" }).click();
+  await expect(director.getByTestId("wf-change")).toContainText("Còn 1 phòng chưa xong");
+  await web.goto("/dashboard");
+  await web.getByTestId("notification-bell").click();
+  await web.getByTestId("notice").filter({ hasText: "Dữ liệu đã đổi, bạn cần cập nhật" }).click();
+  await expect(web.getByRole("dialog")).toContainText("30.31 USD → 27.99 USD");
+  await expect(web.getByRole("dialog").getByRole("button", { name: "Bắt đầu" })).toBeVisible();
 });
