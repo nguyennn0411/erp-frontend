@@ -174,3 +174,4 @@ export * from "./hr";
 export * from "./commerce";
 export * from "./inventory";
 export * from "./workflow";
+export * from "./notifications";

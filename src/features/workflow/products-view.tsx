@@ -113,7 +113,7 @@ function C2Row({ item, busy, onSave }: { item: Item; busy: boolean; onSave: (sta
   );
 }
 
-function ProductSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
+export function ProductSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { t, tDynamic, locale } = useI18n();
   const key = useCompanyKey();
   const qc = useQueryClient();

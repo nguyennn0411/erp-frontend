@@ -1,6 +1,7 @@
 import { viCommerce, viCommerceErrors, viCommerceNav } from "./vi-commerce";
 import { viHr, viHrErrors, viHrNav } from "./vi-hr";
 import { viInventory, viInventoryErrors, viInventoryNav } from "./vi-inventory";
+import { viNotifications } from "./vi-notifications";
 import { viWorkflow, viWorkflowErrors, viWorkflowNav } from "./vi-workflow";
 
 export const vi = {
@@ -8,6 +9,7 @@ export const vi = {
   ...viCommerce,
   ...viInventory,
   ...viWorkflow,
+  ...viNotifications,
   app: { name: "Company ERP Pro", tagline: "Nền tảng quản trị doanh nghiệp" },
   common: {
     save: "Lưu", cancel: "Hủy", create: "Tạo mới", edit: "Sửa", delete: "Xóa", close: "Đóng", confirm: "Xác nhận",

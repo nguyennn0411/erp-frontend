@@ -25,6 +25,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { NotificationBell } from "@/features/notifications/notification-bell";
 import { initials } from "@/lib/format";
 import { useI18n, type Locale } from "@/lib/i18n";
 import { useSession } from "@/providers/session-provider";
@@ -37,7 +38,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const pathname = usePathname();
   const { t, locale, setLocale } = useI18n();
   const { theme, setTheme } = useTheme();
-  const { user, logout } = useSession();
+  const { user, company, logout } = useSession();
   const crumb = findNavItem(pathname);
 
   return (
@@ -65,6 +66,7 @@ export function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
       </Breadcrumb>
       <div className="ml-auto flex items-center gap-1.5">
         <GlobalSearch />
+        {company && !user.mustChangePassword && <NotificationBell key={company.id} />}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" aria-label={t("topbar.theme")}>

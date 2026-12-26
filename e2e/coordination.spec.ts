@@ -100,11 +100,25 @@ test("coordination: hand-off, return, repair, receipt and Go-Live between depart
   await send.getByLabel("Điểm chưa xác minh / giới hạn").fill("Không có");
   await expect(page.getByTestId("send-handoff")).toBeDisabled(); // parts not ticked
   for (const box of await page.getByTestId("handoff-parts").getByRole("checkbox").all()) await box.click();
+  await web.goto("/workflow/handoffs");
+  await expect(web.getByText("Không có bàn giao nào")).toBeVisible();
+  await expect(web.getByTestId("unread-count")).toHaveCount(0);
   await page.getByTestId("send-handoff").click();
   await expect(page.getByTestId("wf-handoff")).toContainText("Chờ nhận");
 
+  // Website is told without reloading: count, message, and the open page shows the hand-off
+  await expect(web.getByText("Bạn có 1 thông báo mới")).toBeVisible({ timeout: 40_000 });
+  await expect(web.getByTestId("wf-handoff")).toBeVisible();
+  await expect(web.getByTestId("unread-count")).toHaveText("1");
+  await web.getByTestId("notification-bell").click();
+  await expect(web.getByTestId("notice")).toContainText("Có bàn giao chờ bạn nhận");
+  await web.getByTestId("notice").click();
+  await expect(web.getByRole("dialog").getByRole("button", { name: "Kiểm tra nhận" })).toBeVisible();
+  await expect(web.getByTestId("unread-count")).toHaveCount(0);
+  await web.keyboard.press("Escape");
+  await expect(web.getByRole("dialog")).toHaveCount(0);
+
   // Website returns it
-  await web.goto("/workflow/handoffs");
   await web.getByRole("button", { name: "Kiểm tra nhận" }).click();
   await expect(web.getByTestId("accept-handoff")).toBeDisabled();
   await expect(web.getByRole("button", { name: "Trả lại" })).toBeDisabled();
