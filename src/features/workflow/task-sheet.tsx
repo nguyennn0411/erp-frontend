@@ -17,10 +17,12 @@ import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
-import { useCompanyKey } from "@/providers/session-provider";
-import type { WfAction, WfDecision, WfDepartment, WfTask, WfTaskDetail } from "@/types/api";
+import { useCompanyKey, useSession } from "@/providers/session-provider";
+import type { WfAction, WfDecision, WfDepartment, WfNewIssue, WfTask, WfTaskDetail } from "@/types/api";
 
 import { EnumSelect, IdSelect, isoDate } from "../hr/shared";
+import { HandoffDialog, TaskHandoffs } from "./handoffs";
+import { blockingIssues, IssueEditor, ReportIssueDialog, TaskIssues, validIssues } from "./issues";
 import { Deadline, DEPARTMENTS, NEEDS_C2, TaskCard, useWfProducts, useWfTeam, WfStatusBadge } from "./shared";
 
 const TASK_TYPES = ["PRODUCT_INTAKE", "RESEARCH", "STRATEGY", "COPY", "SCRIPT", "CREATIVE_BRIEF", "IMAGE", "VIDEO", "WEB_SETUP", "PRODUCT_LISTING", "WEB_PUBLISH",
@@ -109,8 +111,8 @@ export function TaskFormDialog({ task, productId, onClose, onSaved }: { task?: W
   );
 }
 
-type FormAction = Exclude<WfAction, "START" | "UNBLOCK" | "EDIT">;
-const ENDPOINT: Record<WfAction, string> = { START: "start", SUBMIT: "submit", BLOCK: "block", UNBLOCK: "unblock", QC: "qc", APPROVE: "decision", RECEIVE: "receive", CANCEL: "cancel", EDIT: "" };
+type FormAction = Exclude<WfAction, "START" | "UNBLOCK" | "EDIT" | "HANDOFF">;
+const ENDPOINT: Record<WfAction, string> = { START: "start", SUBMIT: "submit", BLOCK: "block", UNBLOCK: "unblock", QC: "qc", APPROVE: "decision", RECEIVE: "receive", CANCEL: "cancel", EDIT: "", HANDOFF: "" };
 
 /** The form of one action on a task; fields depend on the action. */
 function ActionDialog({ task, action, busy, onClose, onRun }: {
@@ -123,22 +125,23 @@ function ActionDialog({ task, action, busy, onClose, onRun }: {
   const [checklist, setChecklist] = useState("");
   const [counts, setCounts] = useState({ critical: "0", major: "0", minor: "0" });
   const [text, setText] = useState("");
+  const [found, setFound] = useState<WfNewIssue[]>([]);
   const [evidence, setEvidence] = useState("");
   const [decision, setDecision] = useState<WfDecision>("APPROVED");
   const [kind, setKind] = useState<"TASK" | "EXTERNAL">("EXTERNAL");
   const [dep, setDep] = useState<string | null>(task.dependsOnId);
   const n = { critical: Number(counts.critical || 0), major: Number(counts.major || 0), minor: Number(counts.minor || 0) };
-  const fails = n.critical + n.major > 0;
   const checks = action === "QC" || action === "APPROVE" || action === "RECEIVE";
+  const fails = checks ? blockingIssues(found) : n.critical + n.major > 0;
   const decides = action === "APPROVE" || action === "RECEIVE";
-  const textRequired = action === "BLOCK" || action === "CANCEL" || (checks && fails) || (decides && decision !== "APPROVED");
-  const valid = (!textRequired || text.trim()) && (action !== "SUBMIT" || (link.trim() && /^V\d/.test(version) && !fails))
+  const textRequired = action === "BLOCK" || action === "CANCEL" || (decides && decision !== "APPROVED" && !fails);
+  const valid = (!textRequired || text.trim()) && (!checks || validIssues(found)) && (action !== "SUBMIT" || (link.trim() && /^V\d/.test(version) && !fails))
     && (action !== "BLOCK" || kind === "EXTERNAL" || dep) && !(decides && decision === "APPROVED" && fails);
   const run = () => {
     if (action === "CANCEL") onRun(action, { reason: text });
     else if (action === "BLOCK") onRun(action, { kind, reason: text, dependsOnId: kind === "TASK" ? dep : null });
     else if (action === "SUBMIT") onRun(action, { outputLink: link, outputVersion: version, checklist: checklist || null, ...n, comments: text || null });
-    else onRun(action, { ...n, checklist: checklist || null, comments: text || null, evidence: evidence || null, decision: decides ? decision : null });
+    else onRun(action, { minor: n.minor, issues: found, checklist: checklist || null, comments: text || null, evidence: evidence || null, decision: decides ? decision : null });
   };
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }}>
@@ -163,12 +166,13 @@ function ActionDialog({ task, action, busy, onClose, onRun }: {
           {(checks || action === "SUBMIT") && (
             <>
               {action === "SUBMIT" && <p className="text-sm font-medium">{t("wf.selfCheck")}</p>}
-              <div className="grid grid-cols-3 gap-3">
-                {(["critical", "major", "minor"] as const).map((k) => (
-                  <TextField key={k} id={`wa-${k}`} label={t(`wf.${k}`)} inputMode="numeric" value={counts[k]} onChange={(e) => setCounts((c) => ({ ...c, [k]: e.target.value.replace(/[^0-9]/g, "").slice(0, 3) }))} />
+              {checks && <IssueEditor value={found} onChange={setFound} />}
+              <div className={checks ? undefined : "grid grid-cols-3 gap-3"}>
+                {(checks ? ["minor"] as const : ["critical", "major", "minor"] as const).map((k) => (
+                  <TextField key={k} id={`wa-${k}`} label={t(checks ? "wf.issue.minorRemarks" : `wf.${k}`)} inputMode="numeric" value={counts[k]} onChange={(e) => setCounts((c) => ({ ...c, [k]: e.target.value.replace(/[^0-9]/g, "").slice(0, 3) }))} />
                 ))}
               </div>
-              <FieldDescription>{t("wf.resultPreview")}: <b>{t(`wf.results.${fails ? "FAIL" : n.minor > 0 ? "PASS_WITH_MINOR" : "PASS"}`)}</b></FieldDescription>
+              <FieldDescription>{t("wf.resultPreview")}: <b>{t(`wf.results.${fails ? "FAIL" : n.minor + found.length > 0 ? "PASS_WITH_MINOR" : "PASS"}`)}</b></FieldDescription>
               <TextField id="wa-checklist" label={`${t("wf.checklist")} (${t("common.optional").toLowerCase()})`} placeholder="F13, F17…" value={checklist} onChange={(e) => setChecklist(e.target.value)} />
             </>
           )}
@@ -193,6 +197,9 @@ export function TaskSheet({ taskId, onClose, onOpen }: { taskId: string | null; 
   const qc = useQueryClient();
   const [form, setForm] = useState<FormAction | null>(null);
   const [editing, setEditing] = useState(false);
+  const [handing, setHanding] = useState(false);
+  const [reporting, setReporting] = useState(false);
+  const { can } = useSession();
   const q = useQuery({ queryKey: key("workflow", "task", taskId), queryFn: () => api.get<WfTaskDetail>(`/api/v1/workflow/tasks/${taskId}`), enabled: !!taskId });
   const run = useMutation({
     mutationFn: ({ action, body }: { action: WfAction; body?: Record<string, unknown> }) => api.post<WfTaskDetail>(`/api/v1/workflow/tasks/${taskId}/${ENDPOINT[action]}`, body),
@@ -203,6 +210,7 @@ export function TaskSheet({ taskId, onClose, onOpen }: { taskId: string | null; 
   const x = d?.task;
   const press = (a: WfAction) => {
     if (a === "EDIT") setEditing(true);
+    else if (a === "HANDOFF") setHanding(true);
     else if (a === "START" || a === "UNBLOCK") run.mutate({ action: a });
     else setForm(a);
   };
@@ -245,6 +253,8 @@ export function TaskSheet({ taskId, onClose, onOpen }: { taskId: string | null; 
                   ? <a className="inline-flex items-center gap-1 break-all underline" href={x.outputLink} target="_blank" rel="noreferrer">{x.outputLink}<ExternalLink className="size-3.5 shrink-0" /></a> : x.outputLink}</p>
               )}
               {x.notes && <p className="whitespace-pre-wrap text-sm text-muted-foreground">{x.notes}</p>}
+              <TaskHandoffs task={x} />
+              <TaskIssues taskId={x.id} onReport={can("workflow:update") && x.status !== "CANCELLED" ? () => setReporting(true) : undefined} />
               <section>
                 <h3 className="mb-2 text-sm font-medium">{t("wf.history")}</h3>
                 {d.logs.length === 0 ? <p className="text-sm text-muted-foreground">{t("wf.noHistory")}</p> : (
@@ -270,6 +280,8 @@ export function TaskSheet({ taskId, onClose, onOpen }: { taskId: string | null; 
           )}
         </div>
         {x && form && <ActionDialog key={form + x.version} task={x} action={form} busy={run.isPending} onClose={() => setForm(null)} onRun={(action, body) => run.mutate({ action, body })} />}
+        {x && handing && <HandoffDialog task={x} onClose={() => setHanding(false)} />}
+        {x && reporting && <ReportIssueDialog taskId={x.id} onClose={() => setReporting(false)} />}
         {x && editing && <TaskFormDialog task={x} onClose={() => setEditing(false)} onSaved={() => setEditing(false)} />}
       </SheetContent>
     </Sheet>

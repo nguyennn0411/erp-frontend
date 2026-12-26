@@ -3,7 +3,7 @@
 export type WfDepartment = "RND" | "CNT" | "IMV" | "WEB" | "ADS" | "FUL" | "SYS";
 export type WfRole = "GD" | "QL" | "CT" | "DES" | "VE" | "WEB" | "ADS" | "RND" | "FF";
 export type WfStatus = "TODO" | "IN_PROGRESS" | "QC_PENDING" | "REVISION" | "APPROVED" | "DONE" | "BLOCKED" | "CANCELLED";
-export type WfAction = "START" | "SUBMIT" | "BLOCK" | "UNBLOCK" | "QC" | "APPROVE" | "RECEIVE" | "EDIT" | "CANCEL";
+export type WfAction = "START" | "SUBMIT" | "BLOCK" | "UNBLOCK" | "QC" | "APPROVE" | "RECEIVE" | "HANDOFF" | "EDIT" | "CANCEL";
 export type WfDecision = "APPROVED" | "REVISION_REQUIRED" | "ON_HOLD" | "REJECTED";
 
 export type WfMember = { userId: string; name: string | null; roleCode: WfRole; department: WfDepartment; canReview: boolean; canApprove: boolean; active: boolean };
@@ -27,9 +27,57 @@ export type WfQcLog = {
 export type WfTaskDetail = { task: WfTask; logs: WfQcLog[]; dependents: WfTask[] };
 export type WfQueue = { toReview: WfTask[]; toApprove: WfTask[]; toReceive: WfTask[] };
 
+export type WfHandoffCode = "H01" | "H02" | "H03" | "H04" | "H05" | "H06" | "H07" | "H08" | "H09" | "H10" | "H11" | "H12";
+export type WfHandoff = {
+  id: string; number: string; taskId: string; taskNumber: string; taskName: string; productCode: string | null; code: WfHandoffCode; fromDepartment: WfDepartment;
+  toDepartment: WfDepartment; senderId: string; senderName: string | null; receiverId: string; receiverName: string | null; attempt: number; versionRef: string;
+  link: string; quantity: string; limitations: string; dueDate: string; overdue: boolean; status: "SENT" | "ACCEPTED" | "RETURNED" | "SUPERSEDED" | "WITHDRAWN";
+  comments: string | null; sentAt: string; decidedAt: string | null; needsResend: boolean; actions: ("ACCEPT" | "RETURN" | "RESEND" | "WITHDRAW")[];
+};
+
+export type WfSeverity = "CRITICAL" | "MAJOR" | "MINOR";
+export type WfErrorCode = "MISSING_INPUT" | "WRONG_PRODUCT_DATA" | "WRONG_SHAPE" | "WRONG_COLOR" | "WRONG_PATTERN" | "TEXT_ERROR" | "EXTRA_OBJECT" | "UNVERIFIED_CLAIM"
+  | "POLICY_RISK" | "COPYRIGHT_RISK" | "WRONG_PRICE" | "WRONG_SKU_VARIANT" | "BROKEN_LINK" | "NAMING_ERROR" | "WRONG_FOLDER" | "VERSION_OVERWRITE" | "FORMULA_ERROR"
+  | "TRACKING_ERROR" | "PERMISSION_ISSUE" | "LATE_DELIVERY" | "SECURITY_INCIDENT" | "ACCOUNT_RESTRICTED" | "DATA_EXPOSURE" | "PHISHING" | "OTHER";
+export type WfNewIssue = { errorCode: WfErrorCode; severity: WfSeverity; description: string };
+export type WfIssueAction = "REPAIRED" | "START" | "RECHECK" | "ESCALATE" | "ASSIGN" | "WONT_FIX";
+export type WfIssue = {
+  id: string; number: string; taskId: string; taskNumber: string; taskName: string; department: WfDepartment; handoffId: string | null; asset: string | null;
+  detectedAt: "SELF_QC" | "AI_QC" | "LEADER_QC" | "APPROVAL" | "HANDOFF" | "POST_LAUNCH"; detectedByName: string | null; detectedOn: string; errorCode: WfErrorCode;
+  severity: WfSeverity; description: string; rootCause: string | null; repairAction: string | null; ownerId: string; ownerName: string | null; dueDate: string;
+  overdue: boolean; daysOpen: number; escalation: "NONE" | "LEADER" | "DIRECTOR"; status: "OPEN" | "IN_REPAIR" | "READY_FOR_RECHECK" | "ESCALATED" | "CLOSED" | "WONT_FIX";
+  recheckByName: string | null; recheckOn: string | null; recheckResult: "PASS" | "FAIL" | null; closedOn: string | null; note: string | null; actions: WfIssueAction[];
+};
+
+export type WfLaunch = "GO" | "GO_ORGANIC" | "HOLD" | "NO_GO";
+export type WfC3Code = "M1" | "M2" | "M3" | "I1" | "I2" | "I3" | "I4" | "W1" | "W2" | "W3" | "W4" | "W5" | "W6" | "A1" | "A2" | "A3" | "A4" | "X1" | "X2";
+export type WfC3Status = "PASS" | "FAIL" | "PENDING" | "NA";
+export type WfC3Item = { code: WfC3Code; department: WfDepartment | null; status: WfC3Status; evidenceForm: string | null; evidence: string | null; note: string | null;
+  checkedByName: string | null; checkedAt: string | null; editable: boolean };
+export type WfC3 = {
+  items: WfC3Item[]; webReady: boolean; adsReady: boolean; criticalIssues: string[]; preparedByName: string | null; preparedAt: string | null;
+  webApprovedByName: string | null; webApprovedAt: string | null; adsApprovedByName: string | null; adsApprovedAt: string | null; decision: WfLaunch | null;
+  reason: string | null; reviewDate: string | null; decidedByName: string | null; decidedAt: string | null; canSubmit: boolean; canApproveWeb: boolean;
+  canApproveAds: boolean; canDecide: boolean;
+};
+
+export type WfWait = { kind: "C2" | "TASK" | "EXTERNAL" | "QC" | "APPROVAL" | "NOT_SENT" | "RECEIPT" | "ISSUE"; waiting: WfDepartment | null; on: WfDepartment | null;
+  person: string | null; taskId: string; number: string; name: string; productCode: string | null; detail: string | null; due: string; overdue: boolean };
+export type WfOverview = {
+  today: string;
+  totals: { open: number; overdue: number; dueSoon: number; blocked: number; waitingCheck: number; handoffsWaiting: number; handoffsOverdue: number; openIssues: number;
+    criticalIssues: number; done: number; onTimePercent: number | null; averageRevisions: number | null };
+  waits: WfWait[];
+  departments: { department: WfDepartment; tasks: Partial<Record<WfStatus, number>>; overdue: number; toReceive: number; openIssues: number }[];
+  products: WfProductRow[];
+  people: { userId: string; name: string | null; roleCode: WfRole; department: WfDepartment; open: number; overdue: number; blocked: number; toCheck: number;
+    toReceive: number; issues: number; done: number }[];
+};
+
 export type WfProductRow = {
   id: string; code: string; name: string; ownerName: string | null; targetLaunch: string | null; c2Status: "PENDING" | "SUBMITTED" | "HANDOFF_COMPLETE";
   c2Ok: number; openQuestions: number; stage: "RND_HANDOFF" | "BUILD" | "PUBLISH_CHECK" | "ADS_READY"; tasks: number; done: number; blocked: number; overdue: number;
+  c3Ok: number; launchDecision: WfLaunch | null;
 };
 
 export type WfProductDetail = {
@@ -38,6 +86,6 @@ export type WfProductDetail = {
   questions: { id: string; question: string; askedTo: string; askedByName: string | null; askedAt: string; answer: string | null; answeredByName: string | null;
     answeredAt: string | null }[];
   missing: string[]; submittedByName: string | null; submittedAt: string | null; approvedByName: string | null; approvedAt: string | null;
-  webEligible: boolean; adsEligible: boolean; c3Evidence: string | null; tasks: WfTask[];
-  canSubmit: boolean; canApprove: boolean; canReopen: boolean; canGoLive: boolean; version: number;
+  webEligible: boolean; adsEligible: boolean; c3: WfC3; tasks: WfTask[];
+  canSubmit: boolean; canApprove: boolean; canReopen: boolean; version: number;
 };

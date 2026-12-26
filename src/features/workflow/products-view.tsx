@@ -11,7 +11,6 @@ import { EmptyState, ErrorState, TableSkeleton } from "@/components/common/state
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { FieldGroup } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -27,6 +26,7 @@ import { useCompanyKey, useSession } from "@/providers/session-provider";
 import type { Page, ProductRow, WfProductDetail, WfProductRow } from "@/types/api";
 
 import { IdSelect, StatusBadge } from "../hr/shared";
+import { C3Section } from "./c3";
 import { TaskCard, useWfProducts, useWfTeam } from "./shared";
 import { TaskFormDialog, TaskSheet } from "./task-sheet";
 
@@ -113,27 +113,6 @@ function C2Row({ item, busy, onSave }: { item: Item; busy: boolean; onSave: (sta
   );
 }
 
-function GoLive({ d, busy, onSave }: { d: WfProductDetail; busy: boolean; onSave: (body: { web: boolean; ads: boolean; evidence: string }) => void }) {
-  const { t } = useI18n();
-  const [web, setWeb] = useState(d.webEligible);
-  const [ads, setAds] = useState(d.adsEligible);
-  const [evidence, setEvidence] = useState(d.c3Evidence ?? "");
-  return (
-    <section className="space-y-2 rounded-md border p-3">
-      <h3 className="text-sm font-medium">{t("wf.goLive")}</h3>
-      <p className="text-xs text-muted-foreground">{t("wf.goLiveHint")}</p>
-      <div className="flex flex-wrap gap-4 text-sm">
-        <label className="flex items-center gap-2"><Checkbox disabled={!d.canGoLive} checked={web} onCheckedChange={(v) => { setWeb(!!v); if (!v) setAds(false); }} />{t("wf.web")}</label>
-        <label className="flex items-center gap-2"><Checkbox disabled={!d.canGoLive || !web} checked={ads} onCheckedChange={(v) => setAds(!!v)} />{t("wf.ads")}</label>
-      </div>
-      {d.canGoLive ? (
-        <div className="flex gap-2"><Input aria-label={t("wf.evidence")} placeholder={t("wf.evidence")} value={evidence} onChange={(e) => setEvidence(e.target.value)} />
-          <Button variant="outline" disabled={busy || (web && !evidence.trim())} onClick={() => onSave({ web, ads, evidence })}>{t("common.save")}</Button></div>
-      ) : d.c3Evidence && <p className="text-sm">{d.c3Evidence}</p>}
-    </section>
-  );
-}
-
 function ProductSheet({ id, onClose }: { id: string | null; onClose: () => void }) {
   const { t, tDynamic, locale } = useI18n();
   const key = useCompanyKey();
@@ -204,7 +183,7 @@ function ProductSheet({ id, onClose }: { id: string | null; onClose: () => void 
                   </div>
                 )}
               </section>
-              <GoLive key={`${d.version}`} d={d} busy={run.isPending} onSave={(body) => run.mutate({ method: "put", path: `${base}/go-live`, body })} />
+              <C3Section d={d} />
               <section><h3 className="mb-2 text-sm font-medium">{t("wf.progress")} ({d.tasks.length})</h3>
                 <div className="grid gap-2 sm:grid-cols-2">{d.tasks.length === 0 ? <p className="text-sm text-muted-foreground">{t("wf.noTasks")}</p> : d.tasks.map((x) => <TaskCard key={x.id} task={x} onOpen={setTask} showStatus />)}</div></section>
             </>
@@ -238,6 +217,7 @@ export function WfProductsView() {
       <TableCell><button type="button" className="text-left font-medium hover:underline" onClick={() => setOpen(p.id)}>{p.code}</button><div className="text-xs text-muted-foreground">{p.name}</div></TableCell>
       <TableCell>{t(`wf.stages.${p.stage}`)}</TableCell>
       <TableCell><StatusBadge status={C2_TONE[p.c2Status]}>{t(`wf.c2Statuses.${p.c2Status}`)} {p.c2Ok}/13</StatusBadge></TableCell>
+      <TableCell className="tabular-nums">{p.c3Ok}/19{p.launchDecision && <div className="text-xs text-muted-foreground">{t(`wf.c3.decisions.${p.launchDecision}`)}</div>}</TableCell>
       <TableCell className="tabular-nums">{p.openQuestions || "—"}</TableCell>
       <TableCell className="tabular-nums">{p.done}/{p.tasks}</TableCell>
       <TableCell className={p.blocked ? "tabular-nums text-destructive" : "tabular-nums"}>{p.blocked || "—"}</TableCell>
@@ -253,7 +233,7 @@ export function WfProductsView() {
       <Card className="gap-0 py-0">
         {list.isPending ? <TableSkeleton /> : list.error ? <ErrorState error={list.error} onRetry={() => list.refetch()} /> : list.data.length === 0 ? <EmptyState title={t("wf.noProducts")} /> : (
           <Table>
-            <TableHeader><TableRow>{([["wf.product"], ["wf.stage"], ["wf.c2"], ["wf.openQuestions"], ["wf.progress"], ["wf.blocked"], ["wf.overdueOnly"], ["wf.owner"], ["wf.launch"]] as const).map(([k]) => <TableHead key={k}>{t(k)}</TableHead>)}</TableRow></TableHeader>
+            <TableHeader><TableRow>{([["wf.product"], ["wf.stage"], ["wf.c2"], ["wf.c3.short"], ["wf.openQuestions"], ["wf.progress"], ["wf.blocked"], ["wf.overdueOnly"], ["wf.owner"], ["wf.launch"]] as const).map(([k]) => <TableHead key={k}>{t(k)}</TableHead>)}</TableRow></TableHeader>
             <TableBody>{list.data.map(row)}</TableBody>
           </Table>
         )}

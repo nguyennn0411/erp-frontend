@@ -1,9 +1,11 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { api } from "@/lib/api";
+import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { useCompanyKey } from "@/providers/session-provider";
@@ -24,6 +26,18 @@ export function useWfTeam() {
 export function useWfProducts() {
   const key = useCompanyKey();
   return useQuery({ queryKey: key("workflow", "products"), queryFn: () => api.get<WfProductRow[]>("/api/v1/workflow/products") });
+}
+
+/** Runs one workflow command and refreshes everything that may have changed with it. */
+export function useWfRun(onDone?: () => void) {
+  const { tDynamic } = useI18n();
+  const key = useCompanyKey();
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ method = "post", path, body }: { method?: "post" | "put"; path: string; body?: unknown }) => api[method]<unknown>(`/api/v1/workflow${path}`, body),
+    onSuccess: () => { void qc.invalidateQueries({ queryKey: key("workflow") }); onDone?.(); },
+    onError: (e) => toast.error(errorMessage(e, tDynamic)),
+  });
 }
 
 export function WfStatusBadge({ status }: { status: WfStatus }) {
