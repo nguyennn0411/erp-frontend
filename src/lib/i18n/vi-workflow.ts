@@ -1,7 +1,17 @@
 /** Operations workflow Vietnamese strings, merged into the main dictionary. */
-export const viWorkflowNav = { wfOverview: "Điều phối", wfHandoffs: "Bàn giao", wfChanges: "Thay đổi", wfIssues: "Sự cố", wfProducts: "Sản phẩm (R&D → Ads)", wfTasks: "Bảng việc", wfQc: "QC & duyệt", wfTeam: "Đội vận hành", wfImport: "Nhập từ Excel" };
+export const viWorkflowNav = { wfOverview: "Điều phối", wfHandoffs: "Bàn giao", wfChanges: "Thay đổi", wfIssues: "Sự cố", wfProducts: "Sản phẩm (R&D → Ads)", wfTasks: "Bảng việc", wfQc: "QC & duyệt", wfTeam: "Đội vận hành", wfImport: "Nhập từ Excel", wfMetrics: "KPI & SLA" };
 
 export const viWorkflowErrors = {
+  METRIC_DIRECTOR_REQUIRED: "Chỉ Giám đốc được duyệt hoặc mở lại chỉ tiêu",
+  METRIC_NOT_MEASURED: "Cần bắt đầu đo trước khi duyệt",
+  APPROVED_BEFORE_2_WEEKS: "Cần ít nhất 2 tuần đủ số liệu mới được duyệt",
+  METRIC_APPROVED: "Chỉ tiêu đã duyệt. Giám đốc mở lại thì mới sửa được",
+  METRIC_TRACK_ONLY: "Chỉ số này chỉ theo dõi, không có mục tiêu",
+  METRIC_NO_TARGET: "Cần nhập mục tiêu",
+  METRIC_AUTOMATIC: "ERP tự tính chỉ số này, không nhập tay",
+  METRIC_WEEK: "Chọn một trong các tuần gần đây",
+  PERCENT_OVER_100: "Tối đa 100%",
+  DUP_WEEK: "Người này đã có số liệu của tuần đó. Hãy sửa dòng đã có",
   IMPORT_INVALID_FILE: "Không đọc được file. Chọn file Excel .xlsx",
   IMPORT_UNKNOWN_FORM: "File này không phải F01 (có tab 01_PRODUCT) hoặc F26 (có tab 01_TASKS / 01_MASTER_TASKS)",
   IMPORT_TOO_LARGE: "File quá lớn: tối đa 1000 dòng mỗi tab",
@@ -145,6 +155,40 @@ export const viWorkflow = {
       h11Note: "SYS-05 đang ghi H11 là BLOCKED vì chưa có quy trình Fulfillment. Thống nhất với quản lý trước khi dùng.",
       checks: { k1: "Đúng loại bàn giao, đủ thành phần bắt buộc", k2: "Link mở được và nằm trong thư mục đã duyệt", k3: "Đủ số lượng, đúng SKU / Creative ID", k4: "Đúng phiên bản đã duyệt", k5: "Tên file đúng quy tắc",
         k6: "Điểm chưa xác minh đã được nêu rõ", k7: "Dùng được cho công việc của phòng mình (định dạng, tỷ lệ, ngôn ngữ)" },
+    },
+    metric: {
+      title: "KPI & SLA", subtitle: "Đo theo tuần từ việc thật trong ERP, theo bộ chỉ tiêu KPI-SLA-01", trial: "Chỉ tiêu chưa duyệt chỉ là thử nghiệm: không dùng để thưởng, phạt hay đánh giá nhân viên cho đến khi Giám đốc duyệt.", ownOnly: "Bạn thấy số của cả đội và của riêng mình.",
+      late: "Đang chờ quá hạn SLA", noLate: "Không có việc nào quá hạn SLA", mustAct: "Người xử lý", waitingFor: "Đang chờ", elapsed: "Đã chờ", limit: "Giới hạn",
+      kpis: "KPI", slas: "SLA", rule: "Trung bình {weeks} tuần gần nhất, chỉ tính tuần đã xong và có từ {count} mẫu", metric: "Chỉ số", target: "Mục tiêu", average: "Trung bình", weeks: "Tuần đủ số liệu", outcome: "Kết quả", status: "Trạng thái",
+      team: "Cả đội", everybody: "Mọi vị trí", manual: "Nhập tay", trackOnly: "Theo dõi", outcomes: { MEET: "Đạt", BELOW: "Chưa đạt", TRACK: "Theo dõi", NO_DATA: "Chưa đủ số liệu" },
+      statuses: { PROPOSED: "Đề xuất", MEASURING: "Đang đo", APPROVED: "Đã duyệt", RETIRED: "Ngừng dùng" },
+      week: "Tuần (thứ Hai)", weekOf: "tuần {date}", value: "Kết quả", sample: "Số mẫu", sampleHint: "Dưới {count} mẫu thì không tính", counts: "Tính vào trung bình", counted: "Có", running: "Tuần chưa xong", small: "Dưới {count} mẫu", excluded: "{count} loại trừ",
+      noRows: "Chưa có số liệu. ERP tự tính khi có việc phát sinh.", noManualRows: "ERP chưa có dữ liệu cho chỉ số này. Quản lý nhập số hằng tuần.",
+      logTitle: "Nhập số tuần", source: "Nguồn số liệu", sourceHint: "VD: F12, lọc ảnh đã duyệt trong tuần", deleteTitle: "Xóa số liệu này?", editTarget: "Sửa mục tiêu", newTarget: "Mục tiêu mới",
+      measure: "Bắt đầu đo", retire: "Ngừng dùng", restore: "Dùng lại", reopen: "Mở lại để đo", approve: "Duyệt chính thức", approveHint: "Mục tiêu {target} sẽ thành chỉ tiêu chính thức và được dùng để đánh giá công việc.", needWeeks: "Cần {count} tuần đủ số liệu để duyệt",
+      units: { HOURS: "giờ làm việc", DAYS: "ngày làm việc", MINUTES: "phút", COUNT: "lỗi", "K02-03": "bộ/ngày", "K03-01": "ảnh/ngày", "K04-01": "video/ngày", "K05-01": "sản phẩm/ngày" },
+      names: {
+        "K01-01": "Việc đúng hạn toàn đội", "K01-02": "Kiểm tra có bằng chứng", "K01-03": "Sự cố nghiêm trọng đóng đúng hạn", "K02-01": "Hoàn thành đúng hạn", "K02-02": "QC đạt ngay lần đầu", "K02-03": "Bộ nội dung sản phẩm", "K03-01": "Ảnh đạt yêu cầu",
+        "K03-02": "QC đạt ngay lần đầu", "K04-01": "Video quảng cáo ngắn", "K04-02": "Hoàn thành đúng hạn", "K05-01": "Sản phẩm đăng đạt QC", "K05-02": "Lỗi nghiêm trọng sau ra mắt", "K05-03": "Checkout đạt kiểm thử", "K06-01": "Tuân thủ ngân sách đã duyệt",
+        "K06-02": "Tuân thủ Stop Rule", "K06-03": "CPA thực tế", "K06-04": "Lợi nhuận đóng góp", "S00-01": "Xác nhận tiếp nhận công việc", "S01-01": "Phê duyệt", "S02-01": "Kiểm tra Product Master", "S02-02": "Hoàn thành Content Brief", "S02-03": "QC nội dung",
+        "S03-01": "Thiết kế bộ ảnh sản phẩm", "S04-01": "Sản xuất video quảng cáo", "S05-01": "Đăng sản phẩm Shopify", "S05-02": "Tạo Landing Page mới", "S05-03": "Phản hồi lỗi Checkout nghiêm trọng", "S06-01": "Thiết lập Campaign Ads", "S06-02": "Xử lý Ads vượt ngân sách",
+      },
+      how: {
+        "K01-01": "Việc hoàn tất đúng hạn / tổng việc hoàn tất trong tuần.", "K01-02": "Lần QC, duyệt và nhận bàn giao có link bằng chứng / tổng số lần.", "K01-03": "Sự cố nghiêm trọng đóng trong hạn / tổng số đến hạn.",
+        "K02-01": "Việc hoàn tất đúng hạn / tổng việc hoàn tất trong tuần, theo người làm.", "K02-02": "Lần QC đầu tiên đạt / tổng số lần QC đầu tiên. Lỗi nhỏ vẫn tính là đạt.", "K02-03": "Bộ nội dung đã duyệt / ngày làm việc.", "K03-01": "Ảnh đã duyệt (F12) / ngày làm việc.",
+        "K03-02": "Lần QC đầu tiên đạt / tổng số lần QC đầu tiên. Lỗi nhỏ vẫn tính là đạt.", "K04-01": "Video đã duyệt (F12) / ngày làm việc.", "K04-02": "Việc hoàn tất đúng hạn / tổng việc hoàn tất trong tuần, theo người làm.",
+        "K05-01": "Sản phẩm có việc Đăng sản phẩm được duyệt / ngày làm việc.", "K05-02": "Số lỗi nghiêm trọng phát hiện sau ra mắt, trên các việc web của sản phẩm đang bán. Số mẫu là số sản phẩm đang bán.", "K05-03": "Đơn test đạt / số lần kiểm (F17).",
+        "K06-01": "Số ngày chi trong hạn mức / số ngày chạy (F19, F22).", "K06-02": "Quyết định đúng rule / tổng quyết định (F23).", "K06-03": "CPA so với CPA mục tiêu từng sản phẩm (F22, F23).", "K06-04": "Theo F23 tab 03.",
+        "S00-01": "Từ lúc được giao và có thể bắt đầu, đến khi bấm Bắt đầu hoặc báo kẹt có lý do.", "S01-01": "Từ lúc QC đạt đến khi có quyết định duyệt, theo người duyệt.", "S02-01": "Từ lúc nhận F01 đến khi ghi kết quả C2.",
+        "S02-02": "Việc Creative brief: từ lúc làm được đến khi gửi QC lần đầu.", "S02-03": "Từ lúc gửi QC đến khi có kết quả, khi Content là người QC.", "S03-01": "Việc Hình ảnh: từ lúc làm được đến khi gửi QC lần đầu.", "S04-01": "Việc Video: từ lúc làm được đến khi gửi QC lần đầu.",
+        "S05-01": "Việc Đăng sản phẩm: từ lúc làm được đến khi gửi QC lần đầu.", "S05-02": "Từ lúc brief và tài nguyên được duyệt đến khi gửi QC.", "S05-03": "Từ lúc phát hiện đến khi bắt đầu xử lý, trong khung trực.", "S06-01": "Việc Dựng Ads: từ lúc làm được đến khi gửi QC lần đầu.", "S06-02": "Từ lúc cảnh báo chi vượt đến khi áp dụng Stop Rule.",
+      },
+      notes: {
+        "K01-01": "Loại việc từng bị chặn do bên ngoài.", "K02-01": "Loại việc từng bị chặn vì chờ C2, chờ việc trước hoặc chờ bên ngoài.", "K04-02": "Loại việc từng bị chặn vì chờ C2, chờ việc trước hoặc chờ bên ngoài.", "K02-03": "Chỉ tính ngày có đủ dữ liệu C2.",
+        "K03-01": "Người kiêm cả Designer và Video không cộng hai chỉ tiêu; Giám đốc đặt chỉ tiêu riêng.", "K04-01": "Người kiêm cả Designer và Video không cộng hai chỉ tiêu; Giám đốc đặt chỉ tiêu riêng.", "K05-03": "Lỗi do cổng thanh toán hoặc Shopify ghi riêng.",
+        "K06-03": "Phụ thuộc checkout, giá, creative, không chỉ do Ads.", "K06-04": "Cần giá vốn đã xác nhận.", "S00-01": "Chỉ tính giờ làm việc của công ty, trừ ngày nghỉ.", "S01-01": "Chỉ tính giờ làm việc của công ty, trừ ngày nghỉ.", "S02-03": "Chỉ tính giờ làm việc của công ty, trừ ngày nghỉ.",
+        "S02-02": "Không tính thời gian bị kẹt.", "S03-01": "Không tính thời gian bị kẹt.", "S04-01": "Không tính thời gian bị kẹt.", "S05-01": "Không tính thời gian bị kẹt.", "S06-01": "Không tính thời gian bị kẹt.",
+      },
     },
     import: {
       title: "Nhập từ Excel", subtitle: "Đưa sản phẩm (F01) và việc đang làm (F26) vào ERP", choose: "Chọn file Excel", another: "Chọn file khác", noAccess: "Chỉ quản lý vận hành được nhập từ Excel",

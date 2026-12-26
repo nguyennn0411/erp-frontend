@@ -101,3 +101,21 @@ export type WfChange = {
   parties: { department: WfDepartment; impact: WfImpact; note: string; assigneeName: string | null; deadline: string | null; taskId: string | null; taskNumber: string | null;
     taskStatus: WfStatus | null }[];
 };
+
+export type WfMetricStatus = "PROPOSED" | "MEASURING" | "APPROVED" | "RETIRED";
+export type WfMetricUnit = "PERCENT" | "PER_DAY" | "COUNT" | "HOURS" | "DAYS" | "MINUTES" | "OTHER";
+/** Value of one person (null: the whole team) in the week starting on that Monday; `log` only when it was typed in. */
+export type WfMetricRow = {
+  week: string; userId: string | null; name: string | null; value: number; sample: number; excluded: number; valid: boolean;
+  log: { id: string; sourceRef: string; note: string | null; recordedBy: string | null; version: number } | null;
+};
+/** Percentages are fractions. `version` is null until somebody changes the metric. */
+export type WfMetric = {
+  code: string; sla: boolean; role: WfRole | null; team: boolean; unit: WfMetricUnit; direction: "MIN" | "MAX" | "TRACK"; automatic: boolean; target: number | null;
+  status: WfMetricStatus; approvedBy: string | null; approvedAt: string | null; version: number | null; validWeeks: number; average: number | null;
+  outcome: "MEET" | "BELOW" | "TRACK" | "NO_DATA"; canApprove: boolean; rows: WfMetricRow[];
+};
+export type WfMetricBoard = {
+  weeks: string[]; minSample: number; minWeeks: number; all: boolean; canManage: boolean; isDirector: boolean; metrics: WfMetric[];
+  late: { code: string; taskId: string; number: string; name: string; userId: string | null; person: string | null; value: number; target: number }[];
+};

@@ -34,7 +34,8 @@ export function useWfRun(onDone?: () => void) {
   const key = useCompanyKey();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: ({ method = "post", path, body }: { method?: "post" | "put"; path: string; body?: unknown }) => api[method]<unknown>(`/api/v1/workflow${path}`, body),
+    mutationFn: ({ method = "post", path, body }: { method?: "post" | "put" | "delete"; path: string; body?: unknown }) =>
+      method === "delete" ? api.delete<unknown>(`/api/v1/workflow${path}`) : api[method]<unknown>(`/api/v1/workflow${path}`, body),
     onSuccess: () => { void qc.invalidateQueries({ queryKey: key("workflow") }); onDone?.(); },
     onError: (e) => toast.error(errorMessage(e, tDynamic)),
   });
