@@ -87,7 +87,7 @@ export function NotificationBell() {
     void qc.invalidateQueries({ queryKey: key("workflow") });
     if (n.subjectType === "workflow_task") setTask(n.subjectId);
     else if (n.subjectType === "workflow_product") setProduct(n.subjectId);
-    else router.push("/workflow/overview");
+    else router.push(n.kind === "TASKS_IMPORTED" ? "/workflow/tasks" : "/workflow/overview");
   };
 
   return (

@@ -34,7 +34,7 @@ function useOpenTasks(enabled: boolean) {
   return useQuery({ queryKey: key("workflow", "tasks", "open"), queryFn: () => api.get<WfTask[]>("/api/v1/workflow/tasks"), enabled });
 }
 
-function LongText({ id, label, value, onChange, rows = 3 }: { id: string; label: string; value: string; onChange: (v: string) => void; rows?: number }) {
+export function LongText({ id, label, value, onChange, rows = 3 }: { id: string; label: string; value: string; onChange: (v: string) => void; rows?: number }) {
   return <Field><FieldLabel htmlFor={id}>{label}</FieldLabel><Textarea id={id} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} /></Field>;
 }
 

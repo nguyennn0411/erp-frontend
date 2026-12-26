@@ -22,6 +22,16 @@ describe("api client", () => {
     setActiveCompany(null);
   });
 
+  it("sends files as multipart and leaves the content type to the browser", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse({}));
+    const form = new FormData();
+    form.append("people", "{}");
+    await api.post("/api/v1/workflow/import/preview", form);
+    const init = fetchMock.mock.lastCall![1]!;
+    expect(init.body).toBe(form);
+    expect((init.headers as Record<string, string>)["Content-Type"]).toBeUndefined();
+  });
+
   it("omits the company header when asked and on GET does not need CSRF", async () => {
     setActiveCompany("c1");
     const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(jsonResponse([]));

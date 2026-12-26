@@ -1,7 +1,14 @@
 /** Operations workflow Vietnamese strings, merged into the main dictionary. */
-export const viWorkflowNav = { wfOverview: "Điều phối", wfHandoffs: "Bàn giao", wfChanges: "Thay đổi", wfIssues: "Sự cố", wfProducts: "Sản phẩm (R&D → Ads)", wfTasks: "Bảng việc", wfQc: "QC & duyệt", wfTeam: "Đội vận hành" };
+export const viWorkflowNav = { wfOverview: "Điều phối", wfHandoffs: "Bàn giao", wfChanges: "Thay đổi", wfIssues: "Sự cố", wfProducts: "Sản phẩm (R&D → Ads)", wfTasks: "Bảng việc", wfQc: "QC & duyệt", wfTeam: "Đội vận hành", wfImport: "Nhập từ Excel" };
 
 export const viWorkflowErrors = {
+  IMPORT_INVALID_FILE: "Không đọc được file. Chọn file Excel .xlsx",
+  IMPORT_UNKNOWN_FORM: "File này không phải F01 (có tab 01_PRODUCT) hoặc F26 (có tab 01_TASKS / 01_MASTER_TASKS)",
+  IMPORT_TOO_LARGE: "File quá lớn: tối đa 1000 dòng mỗi tab",
+  IMPORT_CHANGED: "Dữ liệu trong ERP vừa thay đổi. Xem lại danh sách rồi nhập",
+  IMPORT_NOTHING: "Không có dòng nào để nhập",
+  FILE_TOO_LARGE: "File quá lớn, tối đa 5 MB",
+  INVALID_TASK_TYPE: "Loại việc không có trong ERP",
   CHANGE_PARTIES_MISSING: "Còn phòng đang dùng dữ liệu này chưa được đánh giá — tải lại rồi điền đủ",
   CHANGE_PARTY_INVALID: "Mỗi phòng khác chỉ một dòng",
   CHANGE_NOTHING: "Giá trị cũ và mới giống nhau",
@@ -138,6 +145,23 @@ export const viWorkflow = {
       h11Note: "SYS-05 đang ghi H11 là BLOCKED vì chưa có quy trình Fulfillment. Thống nhất với quản lý trước khi dùng.",
       checks: { k1: "Đúng loại bàn giao, đủ thành phần bắt buộc", k2: "Link mở được và nằm trong thư mục đã duyệt", k3: "Đủ số lượng, đúng SKU / Creative ID", k4: "Đúng phiên bản đã duyệt", k5: "Tên file đúng quy tắc",
         k6: "Điểm chưa xác minh đã được nêu rõ", k7: "Dùng được cho công việc của phòng mình (định dạng, tỷ lệ, ngôn ngữ)" },
+    },
+    import: {
+      title: "Nhập từ Excel", subtitle: "Đưa sản phẩm (F01) và việc đang làm (F26) vào ERP", choose: "Chọn file Excel", another: "Chọn file khác", noAccess: "Chỉ quản lý vận hành được nhập từ Excel",
+      hint: "Nhập F01 trước, F26 sau. Bạn xem trước rồi mới nhập. Dữ liệu đã có trong ERP không bị sửa, nhập lại cùng file không bị trùng.",
+      noTeam: "Đội vận hành chưa có ai, nên chưa ghép được người làm trong file. Thêm người ở mục",
+      people: "Tên trong file là ai trong đội?", peopleHint: "Tên trùng khớp được ghép sẵn. Chọn người cho các tên còn lại.", unmapped: "Chưa chọn", uses: "{count} dòng",
+      result: "Kết quả", results: { CREATE: "Sẽ nhập", ERROR: "Có lỗi", SKIP: "Bỏ qua" }, commit: "Nhập {count} dòng", noRows: "Không có dòng nào", row: "Dòng", id: "Mã", content: "Nội dung", notes: "Ghi chú",
+      types: { PRODUCT: "Sản phẩm", QUESTION: "Câu hỏi", TASK: "Việc" },
+      done: "Đã nhập {count} dòng", fixLater: "Còn {count} dòng lỗi chưa nhập. Sửa trong Excel rồi nhập lại file, các dòng đã nhập sẽ được bỏ qua.",
+      leftOut: "Không nhập các tab, cần xác nhận hoặc theo dõi riêng",
+      messages: {
+        SAMPLE: "Dòng mẫu của biểu mẫu", ALREADY_EXISTS: "Đã có trong ERP", FINISHED: "Việc đã xong hoặc đã hủy", DUPLICATE_ID: "Trùng mã trong file", MISSING_FIELD: "Thiếu", TOO_LONG: "Quá dài", INVALID_VALUE: "Giá trị không hợp lệ",
+        PERSON_NOT_MAPPED: "Chưa chọn người cho tên", OWNER_NOT_MAPPED: "Để trống người phụ trách, chưa chọn người cho tên", UNKNOWN_PRODUCT: "Sản phẩm chưa có trong ERP, nhập F01 trước",
+        INCOMPLETE: "R&D còn thiếu", SKU_LINKED: "Đã liên kết sản phẩm ERP, khớp SKU", SKU_NOT_FOUND: "Chưa có SKU nào trong ERP, cần đồng bộ Shopify rồi liên kết sau; khớp", SKU_AMBIGUOUS: "SKU nằm ở nhiều sản phẩm ERP, cần tự liên kết; khớp",
+        WAITS_FOR_C2: "Tạm chặn đến khi C2 được duyệt, sản phẩm", NOT_STARTED: "Chưa được bắt đầu vì còn chờ việc trước, Excel ghi", CHECK_AGAIN: "Cần gửi QC và duyệt trong ERP, Excel ghi",
+        DEPENDENCY_FINISHED: "Việc phụ thuộc đã xong, không cần chờ", DEPENDENCY_NOT_FOUND: "Không tìm thấy việc phụ thuộc", DEPENDENCY_NOT_IMPORTED: "Việc phụ thuộc không nhập được", DEPENDENCY_CYCLE: "Các việc chờ lẫn nhau",
+      },
     },
     change: {
       title: "Thay đổi sau bàn giao", subtitle: "Dữ liệu đã giao mà phải đổi: người khác duyệt, rồi mọi phòng đang dùng được báo và nhận việc cập nhật", open: "Đang xử lý", all: "Tất cả",

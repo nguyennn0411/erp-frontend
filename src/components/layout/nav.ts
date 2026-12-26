@@ -33,6 +33,7 @@ import {
   CheckSquare,
   FileText,
   FilePenLine,
+  FileSpreadsheet,
   Handshake,
   KeyRound,
   LayoutDashboard,
@@ -113,6 +114,7 @@ export const navGroups: NavGroup[] = [
       { href: "/workflow/changes", label: "nav.wfChanges", icon: FilePenLine, permission: "workflow:read" },
       { href: "/workflow/issues", label: "nav.wfIssues", icon: TriangleAlert, permission: "workflow:read" },
       { href: "/workflow/team", label: "nav.wfTeam", icon: UsersRound, permission: "workflow:read" },
+      { href: "/workflow/import", label: "nav.wfImport", icon: FileSpreadsheet, permission: "workflow:manage" },
     ],
   },
   {

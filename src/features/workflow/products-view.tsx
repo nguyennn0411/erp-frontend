@@ -29,7 +29,7 @@ import { IdSelect, StatusBadge } from "../hr/shared";
 import { C3Section } from "./c3";
 import { ProductChanges } from "./changes";
 import { TaskCard, useWfProducts, useWfTeam } from "./shared";
-import { TaskFormDialog, TaskSheet } from "./task-sheet";
+import { LongText, TaskFormDialog, TaskSheet } from "./task-sheet";
 
 const C2_TONE = { PENDING: "DRAFT", SUBMITTED: "SUBMITTED", HANDOFF_COMPLETE: "COMPLETED" } as const;
 type ItemKey = `i${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13}`;
@@ -75,7 +75,7 @@ function ProductDialog({ detail, onClose, onSaved }: { detail?: WfProductDetail;
             <IdSelect id="wp-owner" label={t("wf.owner")} value={owner} onChange={setOwner} noneLabel="—" options={(team.data?.members ?? []).filter((m) => m.active).map((m) => ({ id: m.userId, label: m.name ?? "" }))} />
             <TextField id="wp-launch" type="date" label={t("wf.launch")} value={launch} onChange={(e) => setLaunch(e.target.value)} />
           </div>
-          <TextField id="wp-note" label={t("wf.notes")} value={note} onChange={(e) => setNote(e.target.value)} />
+          <LongText id="wp-note" label={t("wf.notes")} value={note} onChange={setNote} />
         </FieldGroup>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>{t("common.cancel")}</Button>
@@ -148,6 +148,7 @@ export function ProductSheet({ id, onClose }: { id: string | null; onClose: () =
             <>
               {can("workflow:manage") && <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setEditing(true)}>{t("wf.editProduct")}</Button>
                 <Button size="sm" variant="outline" onClick={() => setCreating(true)}><Plus className="size-4" />{t("wf.newTask")}</Button></div>}
+              {d.note && <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">{d.note}</p>}
               <section>
                 <div className="mb-1 flex flex-wrap items-center gap-2"><h3 className="text-sm font-medium">{t("wf.c2Title")}</h3>
                   <StatusBadge status={C2_TONE[d.product.c2Status]}>{t(`wf.c2Statuses.${d.product.c2Status}`)} {d.product.c2Ok}/13</StatusBadge></div>
@@ -166,7 +167,7 @@ export function ProductSheet({ id, onClose }: { id: string | null; onClose: () =
                 <ul className="divide-y text-sm">
                   {d.questions.map((x) => (
                     <li key={x.id} className="space-y-1 py-2">
-                      <p><b>{x.askedTo}:</b> {x.question}</p>
+                      <p className="whitespace-pre-wrap"><b>{x.askedTo}:</b> {x.question}</p>
                       <p className="text-xs text-muted-foreground">{x.askedByName} · {formatDateTime(x.askedAt, locale)}</p>
                       {x.answer ? <p>→ {x.answer} <span className="text-xs text-muted-foreground">({x.answeredByName})</span></p> : canAsk && (
                         <div className="flex gap-2"><Input className="h-8" aria-label={`${t("wf.answer")}: ${x.question}`} value={answers[x.id] ?? ""} onChange={(e) => setAnswers((a) => ({ ...a, [x.id]: e.target.value }))} />

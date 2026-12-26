@@ -175,3 +175,12 @@ export * from "./commerce";
 export * from "./inventory";
 export * from "./workflow";
 export * from "./notifications";
+
+export type WfImportResult = "CREATE" | "SKIP" | "ERROR";
+/** Outcome per row of an F01 / F26 workbook; the fingerprint confirms exactly this outcome. */
+export type WfImport = {
+  form: "F01" | "F26"; fingerprint: string; created: number; skipped: number; failed: number;
+  rows: { sheet: string; row: number; type: "PRODUCT" | "QUESTION" | "TASK"; ref: string | null; title: string | null; result: WfImportResult; status: string | null; messages: { code: string; detail: string | null }[] }[];
+  people: { name: string; rows: number; userId: string | null }[];
+  notImported: { sheet: string; rows: number }[];
+};

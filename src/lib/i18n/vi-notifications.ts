@@ -5,6 +5,7 @@ export const viNotifications = {
     isNew: "Bạn có {count} thông báo mới", view: "Xem", unread: "Chưa đọc", due: "Hạn {date}", other: "Có cập nhật mới",
     kinds: {
       TASK_ASSIGNED: "Bạn được giao việc", TASK_RESCHEDULED: "Việc của bạn đổi hạn", TASK_CANCELLED: "Việc đã bị hủy", TASK_BLOCKED: "Việc bị kẹt", TASK_UNBLOCKED: "Việc của bạn đã làm được",
+      TASKS_IMPORTED: "Bạn được giao {count} việc từ file Excel",
       QC_REQUESTED: "Có việc chờ bạn QC", APPROVAL_REQUESTED: "Có việc chờ bạn duyệt", TASK_RETURNED: "Việc bị trả lại, cần sửa", TASK_APPROVED: "Việc đã được duyệt", TASK_DONE: "Việc đã hoàn tất",
       HANDOFF_SENT: "Có bàn giao chờ bạn nhận", HANDOFF_ACCEPTED: "Bàn giao đã được nhận", HANDOFF_RETURNED: "Bàn giao bị trả lại, cần sửa", HANDOFF_WITHDRAWN: "Bàn giao đã thu hồi, bạn không cần nhận nữa",
       HANDOFF_SUPERSEDED: "Ngừng dùng bản {version}: phòng khác báo lỗi, sẽ có bản mới",

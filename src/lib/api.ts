@@ -79,7 +79,9 @@ function buildUrl(path: string, query?: RequestOptions["query"]) {
 
 async function request<T>(method: string, path: string, opts: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (opts.body !== undefined) headers["Content-Type"] = "application/json";
+  // the browser sets the multipart boundary itself
+  const payload = opts.body === undefined || opts.body instanceof FormData ? opts.body : JSON.stringify(opts.body);
+  if (typeof payload === "string") headers["Content-Type"] = "application/json";
   if (!opts.noCompany && activeCompanyId) headers["X-Company-Id"] = activeCompanyId;
   if (method !== "GET") {
     const token = await ensureCsrfToken();
@@ -90,7 +92,7 @@ async function request<T>(method: string, path: string, opts: RequestOptions = {
     method,
     headers,
     credentials: "same-origin",
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    body: payload,
     signal: opts.signal,
   });
 
@@ -105,7 +107,7 @@ async function request<T>(method: string, path: string, opts: RequestOptions = {
         method,
         headers,
         credentials: "same-origin",
-        body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+        body: payload,
         signal: opts.signal,
       });
     }
